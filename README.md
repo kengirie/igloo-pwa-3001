@@ -48,3 +48,5 @@ npm --prefix igloo-pwa run build:browser-wasm
 cd igloo-pwa && npx vite build        # tsc step has a pre-existing
                                       # test-only export skew upstream
 ```
+
+<!-- deploy trigger 2026-12-20 -->
