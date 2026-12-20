@@ -1,0 +1,60 @@
+name: Deploy Igloo PWA to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+      - name: Install JS dependencies
+        run: |
+          npm --prefix igloo-ui install
+          npm --prefix igloo-shared install
+          npm --prefix igloo-pwa install
+      - name: Fetch fonts (binary assets not in repo)
+        run: |
+          curl -sSfL -o igloo-ui/src/fonts/Inter-latin.woff2 https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2
+          curl -sSfL -o igloo-ui/src/fonts/ShareTechMono-Regular.woff2 https://fonts.gstatic.com/s/sharetechmono/v16/J7aHnp1uDWRBEqV98dVQztYldFcLowEF.woff2
+      - name: Build igloo-ui styles
+        run: npm --prefix igloo-ui run build
+      - name: Build WASM (bifrost bridge + profile)
+        run: npm --prefix igloo-shared run build:browser-wasm
+      - name: Sync WASM into PWA
+        run: npm --prefix igloo-pwa run build:browser-wasm
+      - name: Build PWA
+        working-directory: igloo-pwa
+        run: npx vite build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: igloo-pwa/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
