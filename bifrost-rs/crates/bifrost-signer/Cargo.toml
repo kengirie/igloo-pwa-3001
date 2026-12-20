@@ -1,0 +1,29 @@
+[package]
+name = "bifrost-signer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+k256.workspace = true
+nostr.workspace = true
+rand_core.workspace = true
+tracing.workspace = true
+bifrost-core = { path = "../bifrost-core" }
+bifrost-codec = { path = "../bifrost-codec" }
+frostr-utils = { path = "../frostr-utils" }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+hex.workspace = true
+k256.workspace = true
+base64.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"

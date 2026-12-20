@@ -1,0 +1,143 @@
+name: ci
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - fmt
+          - clippy
+          - check
+          - test-core
+          - test-node
+          - test-ws
+          - test-ws-nip44
+          - test-integration
+          - runtime-e2e
+          - check-example
+          - coverage
+          - security-audit
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Cargo fmt
+        if: matrix.task == 'fmt'
+        run: cargo fmt --all -- --check
+
+      - name: Cargo check workspace
+        if: matrix.task == 'check'
+        run: cargo check --workspace
+
+      - name: Cargo clippy
+        if: matrix.task == 'clippy'
+        run: cargo clippy --workspace --all-targets --no-deps -- -D warnings
+
+      - name: Test core+codec
+        if: matrix.task == 'test-core'
+        run: cargo test -p bifrost-core -p bifrost-codec
+
+      - name: Test node unit+integration
+        if: matrix.task == 'test-node'
+        run: cargo test -p bifrost-node
+
+      - name: Test websocket transport
+        if: matrix.task == 'test-ws'
+        run: cargo test -p bifrost-transport-ws
+
+      - name: Test websocket NIP44 vectors
+        if: matrix.task == 'test-ws-nip44'
+        run: cargo test -p bifrost-transport-ws nip44_fixture_vectors
+
+      - name: Test node integration targets
+        if: matrix.task == 'test-integration'
+        run: |
+          cargo test -p bifrost-node --test happy_paths
+          cargo test -p bifrost-node --test adversarial
+          cargo test -p bifrost-node --test fault_injection
+
+      - name: Runtime smoke and e2e
+        if: matrix.task == 'runtime-e2e'
+        run: |
+          scripts/devnet.sh smoke
+          scripts/test-node-e2e.sh
+          scripts/test-tui-e2e.sh
+
+      - name: Check example package
+        if: matrix.task == 'check-example'
+        run: cargo check -p node_ws_multi_peer_example
+
+      - name: Install llvm-cov tooling
+        if: matrix.task == 'coverage'
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --locked
+
+      - name: Workspace coverage (llvm-cov)
+        if: matrix.task == 'coverage'
+        run: |
+          mkdir -p artifacts
+          cargo llvm-cov --workspace --lcov --output-path artifacts/lcov.info --summary-only
+          cargo llvm-cov report --summary-only | tee artifacts/coverage-summary.txt
+          bash scripts/evaluate-coverage-targets.sh artifacts/coverage-summary.txt | tee artifacts/coverage-targets.txt
+
+      - name: Upload coverage artifacts
+        if: matrix.task == 'coverage'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            artifacts/lcov.info
+            artifacts/coverage-summary.txt
+            artifacts/coverage-targets.txt
+
+      - name: Install cargo-audit
+        if: matrix.task == 'security-audit'
+        run: cargo install cargo-audit --locked
+
+      - name: Cargo audit
+        if: matrix.task == 'security-audit'
+        run: |
+          mkdir -p artifacts
+          cargo audit 2>&1 | tee artifacts/cargo-audit.txt
+
+      - name: Upload cargo-audit artifact
+        if: matrix.task == 'security-audit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-audit-report
+          path: artifacts/cargo-audit.txt
+
+  runtime-regressions:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run ignored runtime regressions
+        run: cargo test -p bifrost-dev -- --ignored e2e_node_command_sequence_regression

@@ -1,0 +1,24 @@
+{
+  "name": "igloo-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing/setup-dom": "./src/testing/setup-dom.ts",
+    "./testing/vitest-base": "./src/testing/vitest-base.ts"
+  },
+  "scripts": {
+    "build:browser-wasm": "./scripts/build-bridge-wasm.sh",
+    "test:typecheck": "bunx tsc --noEmit",
+    "test:browser-wasm-exports": "node ./scripts/check-bridge-wasm-exports.mjs",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@scure/base": "^2.0.0",
+    "nostr-tools": "^2.17.2"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.18"
+  }
+}

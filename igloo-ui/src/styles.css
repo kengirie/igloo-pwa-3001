@@ -1,0 +1,3014 @@
+@import "./tokens/design-tokens.css";
+
+/* Vendored fonts — no runtime dependency on the Google Fonts CDN.
+   See src/fonts/README.md. Inter is the latin-subset variable woff2
+   (weight axis 400–700); Share Tech Mono is the latin static woff2. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/Inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Share Tech Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ShareTechMono-Regular.woff2") format("woff2");
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --popover: 222 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --card: 220 40% 10%;
+    --card-foreground: 210 40% 98%;
+    --primary: 216 92% 60%;
+    --primary-foreground: 222 84% 5%;
+    --secondary: 221 40% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --accent: 221 40% 14%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 352 83% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 76% 40%;
+    --success-foreground: 152 89% 96%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 38 100% 96%;
+    --ring: 216 92% 60%;
+    --radius: 0.625rem;
+    --igloo-shell-line: rgba(30, 64, 175, 0.35);
+    --igloo-shell-panel: rgba(15, 23, 42, 0.78);
+    --igloo-shell-panel-strong: rgba(15, 23, 42, 0.95);
+    --igloo-shell-panel-soft: rgba(30, 41, 59, 0.58);
+    --igloo-shell-text: #eff6ff;
+    --igloo-shell-muted: #94a3b8;
+    --igloo-shell-accent: #60a5fa;
+    --igloo-shell-accent-soft: rgba(59, 130, 246, 0.14);
+    --igloo-shell-live: rgba(16, 185, 129, 0.16);
+    --igloo-shell-busy: rgba(234, 179, 8, 0.16);
+    --igloo-shell-danger: rgba(239, 68, 68, 0.18);
+    --igloo-shell-shadow: 0 24px 80px rgba(2, 6, 23, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    color: hsl(var(--foreground));
+    font-family: var(--igloo-font-inter);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.2), transparent 30%),
+      radial-gradient(circle at 82% 12%, rgba(56, 189, 248, 0.12), transparent 28%),
+      radial-gradient(circle at 24% 78%, rgba(37, 99, 235, 0.1), transparent 32%);
+  }
+}
+
+@layer components {
+  .igloo-card {
+    @apply rounded-md border border-igloo-border bg-igloo-panel backdrop-blur-sm shadow-lg;
+  }
+
+  .igloo-button {
+    @apply bg-igloo-action hover:bg-igloo-action-hover text-white transition-colors;
+  }
+
+  .igloo-button-ghost {
+    @apply text-igloo-primary hover:text-igloo-text hover:bg-igloo-primary/15 transition-colors;
+  }
+
+  .igloo-text-primary {
+    @apply text-igloo-text;
+  }
+
+  .igloo-text-secondary {
+    @apply text-igloo-primary;
+  }
+
+  .igloo-text-muted {
+    @apply text-igloo-muted;
+  }
+
+  .igloo-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;
+  }
+
+  .igloo-badge-default {
+    @apply bg-igloo-subtle/20 text-igloo-muted ring-igloo-subtle/30;
+  }
+
+  .igloo-badge-success {
+    @apply bg-igloo-success/20 text-igloo-success ring-igloo-success/30;
+  }
+
+  .igloo-badge-error {
+    @apply bg-igloo-error/20 text-igloo-error ring-igloo-error/30;
+  }
+
+  .igloo-badge-warning {
+    @apply bg-igloo-warning/20 text-igloo-warning ring-igloo-warning/30;
+  }
+
+  .igloo-badge-info {
+    @apply bg-igloo-info/20 text-igloo-info ring-igloo-info/30;
+  }
+
+  @keyframes pulse-glow {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.1);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .pulse-animation {
+    animation: pulse-glow 1.5s ease-in-out infinite;
+    box-shadow: 0 0 5px 2px rgba(34, 197, 94, 0.6);
+  }
+
+  .pulse-animation-yellow {
+    animation: pulse-glow 1.5s ease-in-out infinite;
+    box-shadow: 0 0 5px 2px rgba(234, 179, 8, 0.6);
+  }
+
+  .igloo-shell-app {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    min-height: 100vh;
+    color: var(--igloo-shell-text);
+  }
+
+  .igloo-shell-rail {
+    border-right: 1px solid var(--igloo-shell-line);
+    padding: 28px 22px;
+    background:
+      linear-gradient(180deg, rgba(2, 6, 23, 0.86), rgba(15, 23, 42, 0.78)),
+      radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 42%);
+    backdrop-filter: blur(24px);
+    box-shadow: inset -1px 0 0 rgba(96, 165, 250, 0.06);
+  }
+
+  .igloo-shell-brand h1,
+  .igloo-shell-hero h2,
+  .igloo-panel h3 {
+    margin: 0;
+    font-family: "IBM Plex Serif", "Iowan Old Style", serif;
+  }
+
+  .igloo-shell-brand p,
+  .igloo-shell-hero p,
+  .igloo-shell-nav-item small,
+  .igloo-shell-paths dd,
+  .igloo-detail-list dd,
+  .igloo-empty,
+  .igloo-log-entry span,
+  .igloo-toggle-row small,
+  .igloo-card-note {
+    color: var(--igloo-shell-muted);
+  }
+
+  .igloo-shell-kicker {
+    color: var(--igloo-shell-accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .igloo-shell-nav {
+    display: grid;
+    gap: 10px;
+    margin: 28px 0;
+  }
+
+  .igloo-shell-nav-item {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--igloo-shell-line);
+    background: rgba(15, 23, 42, 0.42);
+    color: inherit;
+    text-align: left;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+
+  .igloo-shell-nav-item:hover,
+  .igloo-flow-root button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .igloo-shell-nav-item.is-active {
+    border-color: rgba(96, 165, 250, 0.48);
+    background: linear-gradient(135deg, var(--igloo-shell-accent-soft), rgba(15, 23, 42, 0.72));
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.08);
+  }
+
+  .igloo-shell-paths dl {
+    display: grid;
+    gap: 8px;
+  }
+
+  .igloo-detail-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: start;
+  }
+
+  .igloo-shell-paths dt,
+  .igloo-detail-list dt,
+  .igloo-panel h4 {
+    color: var(--igloo-shell-accent);
+    font-size: 0.76rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .igloo-shell-paths dd,
+  .igloo-detail-list dd {
+    margin: 0 0 10px;
+    word-break: break-word;
+  }
+
+  .igloo-detail-list dd {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    color: #dbeafe;
+  }
+
+  .igloo-shell-main {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+  }
+
+  .igloo-shell-hero,
+  .igloo-panel {
+    border: 1px solid var(--igloo-shell-line);
+    border-radius: 18px;
+    background: var(--igloo-shell-panel);
+    box-shadow: var(--igloo-shell-shadow);
+    backdrop-filter: blur(18px);
+  }
+
+  .igloo-shell-hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .igloo-shell-status-bar,
+  .igloo-button-row,
+  .igloo-two-up,
+  .igloo-two-column {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .igloo-two-column {
+    align-items: flex-start;
+  }
+
+  .igloo-two-column > * {
+    flex: 1 1 320px;
+  }
+
+  .igloo-shell-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--igloo-shell-line);
+    background: rgba(15, 23, 42, 0.52);
+    color: var(--igloo-shell-text);
+  }
+
+  .igloo-shell-pill.is-live {
+    border-color: rgba(16, 185, 129, 0.34);
+    background: var(--igloo-shell-live);
+  }
+
+  .igloo-shell-pill.is-busy {
+    border-color: rgba(234, 179, 8, 0.34);
+    background: var(--igloo-shell-busy);
+  }
+
+  .igloo-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    padding: 14px 18px;
+  }
+
+  .igloo-alert-icon {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .igloo-alert-body {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-alert-body strong {
+    font-weight: 600;
+  }
+
+  .igloo-alert--danger {
+    color: #fecaca;
+    border-color: rgba(239, 68, 68, 0.42);
+    background: rgba(239, 68, 68, 0.18);
+  }
+
+  .igloo-alert--danger .igloo-alert-icon {
+    color: #f87171;
+  }
+
+  .igloo-alert--warning {
+    color: #fde68a;
+    border-color: rgba(234, 179, 8, 0.42);
+    background: rgba(234, 179, 8, 0.16);
+  }
+
+  .igloo-alert--warning .igloo-alert-icon {
+    color: #facc15;
+  }
+
+  .igloo-alert--success {
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.4);
+    background: rgba(34, 197, 94, 0.14);
+  }
+
+  .igloo-alert--success .igloo-alert-icon {
+    color: #4ade80;
+  }
+
+  .igloo-alert--default {
+    color: #cbd5e1;
+    border-color: rgba(30, 64, 175, 0.35);
+    background: rgba(15, 23, 42, 0.78);
+  }
+
+  .igloo-alert--default .igloo-alert-icon {
+    color: #93c5fd;
+  }
+
+  .igloo-flow-root {
+    color: var(--igloo-shell-text);
+  }
+
+  .igloo-welcome-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 120px);
+    padding-bottom: 2.5rem;
+    gap: 3rem;
+    color: var(--igloo-shell-text);
+  }
+
+  .igloo-welcome-entry-brand {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+  }
+
+  .igloo-welcome-entry-logo {
+    width: 5rem;
+    height: 5rem;
+    object-fit: contain;
+  }
+
+  .igloo-welcome-entry-copy {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .igloo-welcome-entry-copy h2,
+  .igloo-welcome-entry-title-row h3 {
+    margin: 0;
+    font-family: var(--igloo-font-share-tech-mono);
+    color: #93c5fd;
+  }
+
+  .igloo-welcome-entry-copy h2 {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+    letter-spacing: 0;
+  }
+
+  .igloo-welcome-entry-copy p,
+  .igloo-welcome-entry-panel p {
+    margin: 0;
+    color: #8494a7;
+  }
+
+  .igloo-welcome-entry-copy p {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  .igloo-welcome-entry-panel {
+    display: grid;
+    width: 30rem;
+    height: 15.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.75rem;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-welcome-entry-panel-body {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+    padding: 1.75rem;
+  }
+
+  .igloo-welcome-entry-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .igloo-welcome-entry-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #60a5fa;
+  }
+
+  .igloo-welcome-entry-title-row h3 {
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
+  }
+
+  .igloo-welcome-entry-panel p {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-entry-primary {
+    display: flex;
+    padding: 0 1.75rem 1.75rem;
+  }
+
+  .igloo-welcome-entry-primary button {
+    width: 100%;
+  }
+
+  .igloo-welcome-entry-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1.75rem 1.25rem;
+  }
+
+  .igloo-welcome-entry-secondary > span {
+    color: rgba(132, 148, 167, 0.6);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-entry-secondary button {
+    height: 1.875rem;
+    padding: 0.25rem 0.625rem;
+    border-color: rgba(30, 58, 138, 0.2);
+    background: rgba(30, 58, 138, 0.15);
+    color: rgba(96, 165, 250, 0.7);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-entry-secondary button:hover {
+    background: rgba(30, 58, 138, 0.25);
+    color: rgba(96, 165, 250, 0.85);
+  }
+
+  .igloo-welcome-entry-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: 100%;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    border-top: 1px solid rgba(30, 58, 138, 0.2);
+    color: #64748b;
+  }
+
+  .igloo-welcome-returning-stack {
+    display: flex;
+    width: 30rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .igloo-welcome-profile-list {
+    display: flex;
+    width: 30rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .igloo-welcome-returning-stack.is-many .igloo-welcome-profile-list {
+    min-height: 42.5rem;
+  }
+
+  .igloo-welcome-profile-row {
+    display: flex;
+    width: 30rem;
+    height: 6.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.75rem;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 1rem 1.75rem;
+  }
+
+  .igloo-welcome-profile-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(30, 58, 138, 0.35);
+    border-radius: 0.625rem;
+    background: rgba(30, 58, 138, 0.25);
+    color: #60a5fa;
+  }
+
+  .igloo-welcome-profile-copy {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.125rem;
+  }
+
+  .igloo-welcome-profile-copy h3 {
+    margin: 0;
+    font-family: var(--igloo-font-share-tech-mono);
+    color: #93c5fd;
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
+  }
+
+  .igloo-welcome-profile-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--igloo-font-share-tech-mono);
+    color: #8494a7;
+    font-size: 0.8125rem;
+    line-height: 1rem;
+  }
+
+  .igloo-welcome-profile-dot {
+    color: rgba(30, 58, 138, 0.3);
+    font-family: var(--igloo-font-inter);
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-profile-key {
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(132, 148, 167, 0.6);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .igloo-welcome-profile-actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .igloo-welcome-profile-actions > button {
+    width: 6rem;
+    height: 2rem;
+  }
+
+  .igloo-welcome-profile-menu {
+    position: relative;
+  }
+
+  .igloo-welcome-profile-menu > button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .igloo-welcome-profile-dropdown {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 10.5rem;
+    padding: 0.375rem;
+    gap: 0.125rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgba(30, 58, 138, 0.45);
+    background: #0f172a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .igloo-welcome-profile-dropdown button {
+    display: flex;
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .igloo-welcome-profile-dropdown button:hover:not(:disabled) {
+    background: rgba(148, 163, 184, 0.12);
+  }
+
+  .igloo-welcome-profile-dropdown button:disabled {
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .igloo-welcome-profile-dropdown button.is-destructive {
+    color: #f87171;
+  }
+
+  .igloo-welcome-profile-dropdown-divider {
+    height: 1px;
+    margin: 0.25rem 0;
+    background: rgba(148, 163, 184, 0.18);
+  }
+
+  .igloo-welcome-unlock-modal,
+  .igloo-welcome-delete-modal {
+    width: 28rem;
+    border-color: rgba(30, 58, 138, 0.3);
+    border-radius: 0.75rem;
+    background: rgba(15, 23, 42, 0.96);
+    padding: 1.5rem;
+  }
+
+  .igloo-welcome-delete-warning {
+    margin: 0;
+    color: #fca5a5;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-delete-actions {
+    justify-content: flex-end;
+  }
+
+  .igloo-welcome-delete-confirm {
+    background: #b91c1c;
+  }
+
+  .igloo-recover-key-field {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    background: rgba(15, 23, 42, 0.6);
+    font-family: var(--igloo-font-share-tech-mono, monospace);
+    color: #86efac;
+    word-break: break-all;
+  }
+
+  .igloo-recover-encrypt-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .igloo-recover-encrypt-toggle > span {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .igloo-recover-encrypt-toggle small {
+    color: #64748b;
+    font-size: 0.8125rem;
+    line-height: 1.2rem;
+  }
+
+  .igloo-recover-collect {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .igloo-recover-device-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 0.625rem;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 0.875rem 1rem;
+    color: #cbd5e1;
+  }
+
+  .igloo-recover-validated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #4ade80;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.8125rem;
+  }
+
+  .igloo-recover-meter {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .igloo-recover-meter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+  }
+
+  .igloo-recover-meter-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: rgba(30, 58, 138, 0.3);
+    overflow: hidden;
+  }
+
+  .igloo-recover-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+    transition: width 0.2s ease;
+  }
+
+  .igloo-recover-helper {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-unlock-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .igloo-welcome-unlock-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .igloo-welcome-unlock-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(30, 58, 138, 0.35);
+    border-radius: 0.625rem;
+    background: rgba(30, 58, 138, 0.25);
+    color: #60a5fa;
+  }
+
+  .igloo-welcome-unlock-heading > div {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .igloo-welcome-unlock-description {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-unlock-heading h2 {
+    margin: 0;
+    font-family: var(--igloo-font-share-tech-mono);
+    color: #93c5fd;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  .igloo-welcome-unlock-heading p {
+    margin: 0;
+    color: #8494a7;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-welcome-unlock-field {
+    display: grid;
+    gap: 0.5rem;
+    color: #e2e8f0;
+    font-size: 0.875rem;
+  }
+
+  .igloo-welcome-unlock-field input {
+    height: 2.5rem;
+    border: 1px solid rgba(30, 58, 138, 0.45);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    padding: 0 0.75rem;
+    outline: none;
+  }
+
+  .igloo-welcome-unlock-field input:focus {
+    border-color: rgba(96, 165, 250, 0.75);
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.18);
+  }
+
+  .igloo-welcome-unlock-error {
+    margin: 0;
+    color: #f87171;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .igloo-field-error {
+    color: #fda4af;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .igloo-welcome-unlock-actions {
+    display: flex;
+  }
+
+  .igloo-welcome-unlock-actions button {
+    width: 100%;
+  }
+
+  .igloo-public-task-screen {
+    display: flex;
+    width: min(40rem, calc(100vw - 2rem));
+    min-height: calc(100vh - 7.5rem);
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0 auto;
+    padding: 1rem 0 3.5rem;
+  }
+
+  .igloo-public-task-title {
+    display: grid;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .igloo-public-task-title h2 {
+    margin: 0;
+    color: #93c5fd;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .igloo-public-task-title p {
+    margin: 0;
+    color: #8494a7;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-keyset-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .igloo-create-field {
+    display: grid;
+    gap: 0.375rem;
+    color: rgba(147, 197, 253, 0.8);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .igloo-create-field small,
+  .igloo-create-threshold-help {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1rem;
+  }
+
+  .igloo-create-label-with-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .igloo-create-label-with-help svg {
+    color: #60a5fa;
+  }
+
+  .igloo-create-input-shell {
+    display: flex;
+    min-height: 2.625rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .igloo-create-input-shell svg {
+    flex: none;
+    color: #475569;
+  }
+
+  .igloo-create-input-shell input {
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 0;
+    outline: none;
+  }
+
+  .igloo-password-field {
+    display: flex;
+    min-height: 2.625rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .igloo-password-field input {
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 0;
+    outline: none;
+  }
+
+  .igloo-password-field-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .igloo-password-field-toggle:hover {
+    color: #93c5fd;
+  }
+
+  .igloo-create-private-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-private-row button {
+    height: 2.625rem;
+    border-color: rgba(30, 58, 138, 0.5);
+    color: #93c5fd;
+    padding-inline: 1rem;
+  }
+
+  .igloo-create-threshold-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .igloo-create-threshold-divider {
+    color: #475569;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 1.25rem;
+    line-height: 2.625rem;
+  }
+
+  .igloo-create-counter {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+    height: 2.625rem;
+    overflow: hidden;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-create-counter button {
+    width: 2.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #60a5fa;
+    padding: 0;
+  }
+
+  .igloo-create-counter button:first-child {
+    border-right: 1px solid rgba(30, 58, 138, 0.2);
+    color: #64748b;
+  }
+
+  .igloo-create-counter button:last-child {
+    border-left: 1px solid rgba(30, 58, 138, 0.2);
+  }
+
+  .igloo-create-counter input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #e2e8f0;
+    font-family: var(--igloo-font-share-tech-mono);
+    text-align: center;
+    outline: none;
+  }
+
+  .igloo-create-counter input::-webkit-outer-spin-button,
+  .igloo-create-counter input::-webkit-inner-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+
+  .igloo-create-primary-action {
+    height: 2.75rem;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .igloo-create-action-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .igloo-create-action-row .igloo-create-primary-action {
+    flex: 1 1 auto;
+  }
+
+  .igloo-create-back-action {
+    flex: 0 0 auto;
+    height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .igloo-create-profile-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .igloo-create-profile-panel,
+  .igloo-create-profile-section {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .igloo-create-profile-panel {
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.75rem;
+    background: rgba(23, 37, 84, 0.25);
+    padding: 1.25rem;
+  }
+
+  .igloo-create-profile-panel header,
+  .igloo-create-profile-section header {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .igloo-create-profile-panel h3,
+  .igloo-create-profile-section h3 {
+    margin: 0;
+    color: #bfdbfe;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-profile-panel p,
+  .igloo-create-profile-section p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .igloo-create-share-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .igloo-create-share-option {
+    display: grid;
+    min-height: 4rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid rgba(30, 58, 138, 0.2);
+    border-radius: 0.625rem;
+    background: rgba(15, 23, 42, 0.4);
+    color: #64748b;
+    padding: 0.875rem 1rem;
+    text-align: left;
+  }
+
+  .igloo-create-share-option.is-selected {
+    border-width: 2px;
+    border-color: #2563eb;
+    background: rgba(23, 37, 84, 0.5);
+  }
+
+  .igloo-create-share-radio {
+    display: grid;
+    width: 1.125rem;
+    height: 1.125rem;
+    place-items: center;
+    border: 2px solid #475569;
+    border-radius: 999px;
+  }
+
+  .igloo-create-share-option.is-selected .igloo-create-share-radio {
+    border-color: #2563eb;
+  }
+
+  .igloo-create-share-option.is-selected .igloo-create-share-radio::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #2563eb;
+  }
+
+  .igloo-create-share-copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.125rem;
+  }
+
+  .igloo-create-share-copy strong {
+    color: #e2e8f0;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+  }
+
+  .igloo-create-share-copy small,
+  .igloo-create-share-state {
+    color: #64748b;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+  }
+
+  .igloo-create-share-option.is-selected .igloo-create-share-state {
+    border: 1px solid rgba(37, 99, 235, 0.4);
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
+    padding: 0.1875rem 0.625rem;
+    font-weight: 500;
+  }
+
+  .igloo-create-profile-summary {
+    display: flex;
+    gap: 2rem;
+    padding-top: 0.25rem;
+  }
+
+  .igloo-create-profile-summary div {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .igloo-create-profile-summary span {
+    color: #64748b;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    line-height: 1rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-create-profile-summary strong {
+    color: #93c5fd;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+  }
+
+  .igloo-create-profile-field {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-profile-field > span,
+  .igloo-create-profile-section h3 {
+    color: rgba(147, 197, 253, 0.8);
+  }
+
+  .igloo-create-profile-field small {
+    color: #8494a7;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-profile-field input,
+  .igloo-create-profile-passwords input {
+    min-height: 2.625rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0.625rem 0.875rem;
+    outline: none;
+  }
+
+  .igloo-create-profile-passwords {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .igloo-create-profile-passwords label {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-profile-passwords span {
+    color: #cfe0ff;
+    font-size: 0.875rem;
+    line-height: 0.875rem;
+  }
+
+  .igloo-create-relay-list {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.75rem;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-create-relay-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-bottom: 1px solid rgba(30, 58, 138, 0.2);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .igloo-create-relay-list > .igloo-create-relay-row:last-child {
+    border-bottom: 0;
+  }
+
+  .igloo-create-relay-url {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #60a5fa;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.8125rem;
+    line-height: 1rem;
+  }
+
+  .igloo-create-relay-status {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .igloo-create-relay-ping {
+    flex: 0 0 auto;
+    width: 3.25rem;
+    text-align: right;
+    color: #94a3b8;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.75rem;
+  }
+
+  .igloo-create-relay-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+
+  .igloo-create-relay-icon:hover {
+    color: #93c5fd;
+  }
+
+  .igloo-create-relay-icon:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .igloo-create-relay-remove:hover {
+    color: #ef4444;
+  }
+
+  .igloo-create-relay-add {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .igloo-create-relay-add input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.25rem;
+    border: 1px solid rgba(30, 58, 138, 0.26);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0 0.75rem;
+    outline: none;
+  }
+
+  .igloo-spin {
+    animation: igloo-spin 0.8s linear infinite;
+  }
+
+  @keyframes igloo-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .igloo-create-peer-permission-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .igloo-create-peer-permission-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid rgba(30, 58, 138, 0.26);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    padding: 0.75rem 1rem;
+  }
+
+  .igloo-create-peer-permission-row > div:first-child {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-peer-permission-row strong {
+    color: #e2e8f0;
+    font-weight: 500;
+  }
+
+  .igloo-create-peer-permission-row div:first-child span {
+    color: #64748b;
+    font-size: 0.75rem;
+  }
+
+  .igloo-create-peer-permission-row div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+
+  .igloo-create-peer-permission-row div:last-child span,
+  .igloo-create-peer-permission-row div:last-child button {
+    border: 1px solid rgba(30, 58, 138, 0.42);
+    border-radius: 0.25rem;
+    color: #64748b;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    line-height: 0.875rem;
+    padding: 0.18rem 0.45rem;
+  }
+
+  .igloo-create-peer-permission-row div:last-child button {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .igloo-create-peer-permission-row div:last-child button.is-disabled {
+    opacity: 0.5;
+  }
+
+  .igloo-create-peer-permission-row .is-sign {
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #22c55e;
+  }
+
+  .igloo-create-peer-permission-row .is-ecdh {
+    border-color: rgba(14, 165, 233, 0.45);
+    color: #38bdf8;
+  }
+
+  .igloo-create-peer-permission-row .is-ping {
+    border-color: rgba(168, 85, 247, 0.45);
+    color: #c084fc;
+  }
+
+  .igloo-create-peer-permission-row .is-onboard {
+    border-color: rgba(234, 179, 8, 0.45);
+    color: #facc15;
+  }
+
+  .igloo-create-review-form,
+  .igloo-create-distribution-form,
+  .igloo-create-distribution-list,
+  .igloo-create-distribution-completion {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .igloo-create-review-panel,
+  .igloo-create-distribution-card,
+  .igloo-create-local-share-card,
+  .igloo-create-completion-status,
+  .igloo-create-completion-callout {
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.625rem;
+    background: rgba(17, 24, 39, 0.4);
+    padding: 1.25rem;
+  }
+
+  .igloo-create-review-panel {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .igloo-create-review-panel header {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .igloo-create-review-panel header span,
+  .igloo-create-completion-status > span,
+  .igloo-create-distribution-heading h3 {
+    color: rgba(147, 197, 253, 0.82);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    line-height: 1rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-create-review-panel h3,
+  .igloo-create-distribution-card h3,
+  .igloo-create-local-share-card h3 {
+    margin: 0;
+    color: #e2e8f0;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-review-panel p,
+  .igloo-create-distribution-heading p,
+  .igloo-create-distribution-card p,
+  .igloo-create-distribution-help {
+    margin: 0;
+    color: #8494a7;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-review-summary {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid rgba(30, 58, 138, 0.22);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .igloo-create-review-row,
+  .igloo-create-completion-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(30, 58, 138, 0.16);
+    padding: 0.75rem 0.875rem;
+  }
+
+  .igloo-create-review-row:last-child,
+  .igloo-create-completion-row:last-child {
+    border-bottom: 0;
+  }
+
+  .igloo-create-review-row span {
+    color: #64748b;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .igloo-create-review-row strong {
+    min-width: 0;
+    color: #dbeafe;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1rem;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .igloo-create-distribution-heading {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .igloo-create-client-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.625rem;
+    background: rgba(17, 24, 39, 0.4);
+    padding: 1rem 1.25rem;
+  }
+
+  .igloo-create-client-card.is-running {
+    border-color: rgba(34, 197, 94, 0.26);
+    background: rgba(6, 78, 59, 0.12);
+  }
+
+  .igloo-create-client-info {
+    display: grid;
+    min-width: 0;
+    gap: 0.35rem;
+  }
+
+  .igloo-create-client-info header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-client-info header strong {
+    color: #e2e8f0;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .igloo-create-client-state {
+    color: #94a3b8;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    line-height: 0.875rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-create-client-info p {
+    margin: 0;
+    color: #8494a7;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .igloo-create-distribution-card {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .igloo-create-distribution-card.is-ready {
+    border-color: rgba(34, 197, 94, 0.26);
+  }
+
+  .igloo-create-distribution-card.is-onboarded {
+    border-color: rgba(59, 130, 246, 0.32);
+    background: rgba(30, 58, 138, 0.16);
+  }
+
+  .igloo-create-distribution-card header,
+  .igloo-create-local-share-card header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .igloo-create-distribution-card header div {
+    display: grid;
+    min-width: 0;
+    gap: 0.25rem;
+  }
+
+  .igloo-create-distribution-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: rgba(245, 158, 11, 0.7);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .igloo-create-distribution-status.is-ready {
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    padding: 0.1875rem 0.625rem;
+  }
+
+  .igloo-create-distribution-status.is-onboarded {
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    padding: 0.1875rem 0.625rem;
+  }
+
+  .igloo-create-distribution-label,
+  .igloo-create-package-password label {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .igloo-create-distribution-label span,
+  .igloo-create-package-preview span,
+  .igloo-create-package-password label span {
+    color: rgba(147, 197, 253, 0.8);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 0.875rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-create-distribution-label input,
+  .igloo-create-package-password input {
+    min-height: 2.125rem;
+    border: 1px solid rgba(30, 58, 138, 0.26);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0.5rem 0.75rem;
+    outline: none;
+  }
+
+  .igloo-create-package-preview {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .igloo-create-package-preview code,
+  .igloo-create-local-share-card code {
+    display: block;
+    min-height: 2.125rem;
+    border: 1px solid rgba(30, 58, 138, 0.22);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    color: #64748b;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    line-height: 1rem;
+    overflow: hidden;
+    padding: 0.5rem 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .igloo-create-package-password {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .igloo-create-password-preview {
+    min-width: 6.5rem;
+    min-height: 2.125rem;
+    border: 1px solid rgba(30, 58, 138, 0.22);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .igloo-create-package-action {
+    justify-self: end;
+    min-height: 1.875rem;
+    gap: 0.375rem;
+  }
+
+  .igloo-create-distribution-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-distribution-actions button {
+    gap: 0.35rem;
+  }
+
+  .igloo-create-local-share-card {
+    display: grid;
+    gap: 0.75rem;
+    border-color: rgba(34, 197, 94, 0.24);
+    background: rgba(6, 78, 59, 0.12);
+  }
+
+  .igloo-create-local-share-card header span {
+    color: #94a3b8;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+  }
+
+  .igloo-create-local-share-card > div,
+  .igloo-create-completion-row > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .igloo-create-local-share-card > div {
+    border-radius: 999px;
+    color: #4ade80;
+    font-size: 0.75rem;
+  }
+
+  .igloo-create-local-share-card > div strong {
+    font-weight: 500;
+  }
+
+  .igloo-create-completion-status {
+    display: grid;
+    gap: 0.25rem;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-create-completion-row {
+    padding-inline: 0;
+  }
+
+  .igloo-create-completion-row svg {
+    color: #4ade80;
+  }
+
+  .igloo-create-completion-row span {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .igloo-create-completion-row strong {
+    color: #94a3b8;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .igloo-create-completion-row small {
+    color: #64748b;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+  }
+
+  .igloo-create-completion-row em {
+    color: #4ade80;
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 0.875rem;
+  }
+
+  .igloo-create-completion-callout {
+    display: grid;
+    gap: 0.5rem;
+    border-color: rgba(34, 197, 94, 0.24);
+    background: rgba(5, 46, 22, 0.2);
+  }
+
+  .igloo-create-completion-callout strong {
+    color: #4ade80;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+  }
+
+  .igloo-create-completion-callout p {
+    margin: 0;
+    color: #86efac;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  .igloo-onboard-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .igloo-onboard-package-section {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .igloo-onboard-scan-row {
+    display: flex;
+  }
+
+  .igloo-onboard-scan-row button {
+    min-height: 2.5rem;
+    gap: 0.45rem;
+    border-color: rgba(30, 58, 138, 0.42);
+    color: #bfdbfe;
+    padding-inline: 0.9rem;
+  }
+
+  .igloo-onboard-valid-status {
+    margin: 0;
+    color: #22c55e;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-onboard-divider {
+    height: 1px;
+    background: rgba(30, 58, 138, 0.28);
+  }
+
+  .igloo-onboard-panel {
+    display: grid;
+    gap: 0.875rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.625rem;
+    background: rgba(17, 24, 39, 0.4);
+    padding: 1.25rem;
+  }
+
+  .igloo-onboard-panel header {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .igloo-onboard-panel header span,
+  .igloo-onboard-panel > span {
+    color: rgba(147, 197, 253, 0.82);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    line-height: 1rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-onboard-panel h3 {
+    margin: 0;
+    color: #e2e8f0;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .igloo-onboard-panel p {
+    margin: 0;
+    color: #8494a7;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-onboard-field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .igloo-onboard-field small {
+    color: #8494a7;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .igloo-onboard-field > span {
+    color: rgba(147, 197, 253, 0.8);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 0.875rem;
+    text-transform: uppercase;
+  }
+
+  .igloo-onboard-field input,
+  .igloo-onboard-field textarea {
+    min-height: 2.625rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0.625rem 0.875rem;
+    outline: none;
+  }
+
+  .igloo-onboard-field textarea {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+
+  .igloo-onboard-handshake {
+    min-height: 18rem;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .igloo-onboard-handshake-flow {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .igloo-onboard-handshake-flow header {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .igloo-onboard-handshake-flow h3 {
+    margin: 0;
+    color: #93c5fd;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 2rem;
+  }
+
+  .igloo-onboard-handshake-flow p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.9375rem;
+    line-height: 1.4rem;
+  }
+
+  .igloo-onboard-timeline {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .igloo-onboard-timeline li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 1rem;
+    color: #64748b;
+  }
+
+  .igloo-onboard-timeline li > span {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border: 1px solid #334155;
+    border-radius: 999px;
+  }
+
+  .igloo-onboard-timeline li.is-complete > span {
+    border-color: #22c55e;
+    background: #22c55e;
+    color: #ecfdf5;
+  }
+
+  .igloo-onboard-timeline li.is-active > span {
+    border-color: #f59e0b;
+    background: #f59e0b;
+    color: #0f172a;
+    font-family: var(--igloo-font-share-tech-mono);
+  }
+
+  .igloo-onboard-timeline li.is-failed > span {
+    border-color: #ef4444;
+    background: #ef4444;
+    color: #fef2f2;
+  }
+
+  .igloo-onboard-timeline li.is-failed strong {
+    color: #f87171;
+  }
+
+  .igloo-onboard-timeline div {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .igloo-onboard-timeline strong {
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  .igloo-onboard-timeline li.is-active strong {
+    color: #fbbf24;
+  }
+
+  .igloo-onboard-timeline small {
+    color: #64748b;
+    font-family: var(--igloo-font-share-tech-mono);
+  }
+
+  .igloo-onboard-package-summary {
+    border: 1px solid rgba(30, 58, 138, 0.26);
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.45);
+    color: #64748b;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 0.875rem 1rem;
+  }
+
+  .igloo-onboard-progress {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .igloo-onboard-progress span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: #60a5fa;
+    animation: igloo-onboard-pulse 1.2s ease-in-out infinite;
+  }
+
+  .igloo-onboard-progress span:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  .igloo-onboard-progress span:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  .igloo-onboard-failed {
+    border-color: rgba(234, 179, 8, 0.45);
+    background: rgba(113, 63, 18, 0.22);
+  }
+
+  .igloo-onboard-warning-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .igloo-onboard-warning-row svg {
+    flex: none;
+    margin-top: 0.125rem;
+    color: #facc15;
+  }
+
+  .igloo-onboard-warning-row h3 {
+    color: #fde68a;
+  }
+
+  .igloo-onboard-warning-row p {
+    color: #fef3c7;
+  }
+
+  .igloo-onboard-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .igloo-onboard-action-row button {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+  }
+
+  .igloo-onboard-complete-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .igloo-onboard-complete-hero > span {
+    display: grid;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 999px;
+    background: #22c55e;
+    color: #ecfdf5;
+  }
+
+  .igloo-onboard-complete-hero h3 {
+    margin: 0;
+    color: #93c5fd;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.75rem;
+  }
+
+  .igloo-onboard-complete-hero p {
+    margin: 0.75rem 0 0;
+    max-width: 41rem;
+    color: #94a3b8;
+    font-size: 0.9375rem;
+    line-height: 1.4rem;
+  }
+
+  .igloo-onboard-summary-card {
+    max-width: 24rem;
+    justify-self: center;
+    width: 100%;
+  }
+
+  .igloo-onboard-password-section {
+    display: grid;
+    gap: 0.75rem;
+    border-top: 1px solid rgba(30, 58, 138, 0.28);
+    padding-top: 1.5rem;
+  }
+
+  .igloo-onboard-password-section header {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .igloo-onboard-password-section h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    color: #93c5fd;
+    font-family: var(--igloo-font-share-tech-mono);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.25rem;
+  }
+
+  .igloo-onboard-password-section p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  @keyframes igloo-onboard-pulse {
+    0%,
+    80%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+
+    40% {
+      opacity: 1;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .igloo-panel-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .igloo-panel {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .igloo-panel-span {
+    grid-column: 1 / -1;
+  }
+
+  .igloo-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .igloo-stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  .igloo-banner-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .igloo-flow-list,
+  .igloo-generated-grid,
+  .igloo-log-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .igloo-generated-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .igloo-flow-card,
+  .igloo-generated-card,
+  .igloo-log-entry,
+  .igloo-toggle-row {
+    display: grid;
+    gap: 4px;
+    border-radius: 11px;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    background: var(--igloo-shell-panel-soft);
+  }
+
+  .igloo-flow-card,
+  .igloo-generated-card {
+    padding: 9px 11px;
+    color: inherit;
+  }
+
+  .igloo-flow-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .igloo-flow-card.is-selected {
+    border-color: rgba(96, 165, 250, 0.46);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(15, 23, 42, 0.82));
+  }
+
+  .igloo-flow-card-select {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .igloo-flow-card-select strong {
+    font-size: 0.94rem;
+    line-height: 1.15;
+  }
+
+  .igloo-flow-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .igloo-flow-card-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .igloo-flow-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid rgba(125, 211, 252, 0.25);
+    background: rgba(30, 41, 59, 0.78);
+    color: #dbeafe;
+  }
+
+  .igloo-flow-badge.is-active {
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(6, 78, 59, 0.7);
+    color: #d1fae5;
+  }
+
+  .igloo-flow-card-select span {
+    font-size: 0.84rem;
+    color: #dbeafe;
+  }
+
+  .igloo-flow-card-select small {
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+  }
+
+  .igloo-flow-card-select:hover {
+    background: transparent;
+    transform: none;
+  }
+
+  .igloo-generated-card header {
+    display: grid;
+    gap: 2px;
+  }
+
+  .igloo-flow-root label {
+    display: grid;
+    gap: 5px;
+    font-size: 0.84rem;
+  }
+
+  .igloo-inline-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .igloo-card-note {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .igloo-flow-root input,
+  .igloo-flow-root textarea,
+  .igloo-flow-root button,
+  .igloo-shell-nav-item {
+    font: inherit;
+  }
+
+  .igloo-flow-root input,
+  .igloo-flow-root textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    background: var(--igloo-shell-panel-strong);
+    color: var(--igloo-shell-text);
+  }
+
+  .igloo-flow-root input::placeholder,
+  .igloo-flow-root textarea::placeholder {
+    color: var(--igloo-shell-muted);
+  }
+
+  .igloo-flow-root .igloo-create-input-shell input,
+  .igloo-flow-root .igloo-create-counter input,
+  .igloo-flow-root .igloo-create-profile-field input,
+  .igloo-flow-root .igloo-create-profile-passwords input,
+  .igloo-flow-root .igloo-create-distribution-label input,
+  .igloo-flow-root .igloo-create-package-password input,
+  .igloo-flow-root .igloo-onboard-field input,
+  .igloo-flow-root .igloo-onboard-field textarea {
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-flow-root .igloo-create-profile-field input,
+  .igloo-flow-root .igloo-create-profile-passwords input,
+  .igloo-flow-root .igloo-create-distribution-label input,
+  .igloo-flow-root .igloo-create-package-password input,
+  .igloo-flow-root .igloo-onboard-field input,
+  .igloo-flow-root .igloo-onboard-field textarea {
+    min-height: 2.625rem;
+    border: 1px solid rgba(30, 58, 138, 0.3);
+    border-radius: 0.5rem;
+    color: #cbd5e1;
+    font-family: var(--igloo-font-share-tech-mono);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .igloo-flow-root .igloo-create-input-shell input,
+  .igloo-flow-root .igloo-create-counter input {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .igloo-flow-root .igloo-create-counter button {
+    border-radius: 0;
+  }
+
+  .igloo-pwa-entry-shell {
+    display: grid;
+    place-items: center;
+    min-height: 24rem;
+    gap: 1.5rem;
+  }
+
+  .igloo-entry-intro {
+    width: min(100%, 42rem);
+    text-align: center;
+  }
+
+  .igloo-entry-lead {
+    margin: 0;
+    color: #dbeafe;
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  .igloo-entry-grid {
+    display: grid;
+    width: min(100%, 58rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .igloo-entry-grid-two {
+    width: min(100%, 42rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .igloo-entry-tile {
+    display: grid;
+    gap: 1.1rem;
+    align-content: space-between;
+    min-height: 18rem;
+    text-align: center;
+    padding: 1.4rem;
+    background:
+      linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78)),
+      rgba(15, 23, 42, 0.82);
+  }
+
+  .igloo-entry-tile.is-primary {
+    border-color: rgba(96, 165, 250, 0.42);
+    background:
+      radial-gradient(circle at top, rgba(59, 130, 246, 0.18), transparent 58%),
+      linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.82)),
+      rgba(15, 23, 42, 0.86);
+    box-shadow:
+      inset 0 0 0 1px rgba(96, 165, 250, 0.08),
+      0 14px 34px rgba(2, 6, 23, 0.24);
+  }
+
+  .igloo-entry-head {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .igloo-entry-icon {
+    display: grid;
+    place-items: center;
+    width: 4.75rem;
+    height: 4.75rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    background:
+      linear-gradient(180deg, rgba(37, 99, 235, 0.2), rgba(15, 23, 42, 0.2)),
+      rgba(15, 23, 42, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.08);
+  }
+
+  .igloo-entry-icon svg {
+    width: 2.2rem;
+    height: 2.2rem;
+    fill: none;
+    stroke: #93c5fd;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .igloo-entry-copy {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .igloo-entry-kicker {
+    color: #60a5fa;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .igloo-entry-copy h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: #eff6ff;
+  }
+
+  .igloo-entry-copy p {
+    margin: 0;
+    color: var(--igloo-shell-muted);
+    line-height: 1.6;
+    font-size: 0.84rem;
+  }
+
+  .igloo-flow-root textarea {
+    min-height: 104px;
+    resize: vertical;
+  }
+
+  .igloo-flow-root button {
+    cursor: pointer;
+  }
+
+  .igloo-code-block {
+    margin: 0;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.82);
+    border: 1px solid rgba(96, 165, 250, 0.14);
+    color: #bfdbfe;
+    font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+    font-size: 0.78rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .igloo-log-list {
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  .igloo-log-entry {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.74);
+  }
+
+  .igloo-empty {
+    padding: 10px 0;
+    font-size: 0.84rem;
+  }
+
+  .igloo-flow-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--igloo-shell-panel-border);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(8, 47, 73, 0.85), rgba(15, 23, 42, 0.94));
+    padding: 10px 12px;
+  }
+
+  .igloo-flow-summary strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.95rem;
+  }
+
+  .igloo-flow-summary small {
+    display: block;
+    margin-top: 2px;
+    color: #bfdbfe;
+    font-size: 0.75rem;
+  }
+
+  .igloo-flow-summary-kicker {
+    display: inline-block;
+    color: var(--igloo-shell-accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .igloo-message-error {
+    color: #fecdd3;
+    font-size: 0.84rem;
+  }
+
+  .igloo-message-muted {
+    color: var(--igloo-shell-muted);
+    font-size: 0.84rem;
+  }
+
+  .igloo-tab-list {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 10px;
+  }
+
+  .igloo-tab-panel {
+    display: grid;
+    gap: 10px;
+  }
+
+  .igloo-button-row-tight {
+    gap: 8px;
+  }
+
+  .igloo-task-banner {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 14px;
+    background:
+      linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(15, 23, 42, 0.18)),
+      rgba(15, 23, 42, 0.42);
+  }
+
+  .igloo-task-banner p {
+    margin: 0;
+    color: #dbeafe;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .igloo-task-kicker {
+    color: var(--igloo-shell-accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .igloo-task-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .igloo-task-points span {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    color: var(--igloo-shell-muted);
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .igloo-task-points em {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.12);
+    color: #e0f2fe;
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .igloo-task-points strong {
+    display: grid;
+    gap: 0.15rem;
+    color: #f8fafc;
+    font-weight: 700;
+  }
+
+  .igloo-task-points small {
+    color: var(--igloo-shell-muted);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .igloo-step-progress {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 0.25rem;
+  }
+
+  .igloo-step-chip {
+    display: flex;
+    width: 10rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(148, 163, 184, 0.6);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .igloo-step-chip span {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid rgba(30, 58, 138, 0.3);
+    border-radius: 999px;
+    color: rgba(148, 163, 184, 0.6);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.125rem;
+  }
+
+  .igloo-step-chip strong {
+    font-weight: 500;
+  }
+
+  .igloo-step-chip.is-active {
+    color: #60a5fa;
+  }
+
+  .igloo-step-chip.is-active span {
+    border-color: #2563eb;
+    color: #60a5fa;
+  }
+
+  .igloo-step-chip.is-complete {
+    color: #60a5fa;
+  }
+
+  .igloo-step-chip.is-complete span {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .igloo-step-connector {
+    width: min(4rem, 7vw);
+    height: 0.125rem;
+    margin-top: 1.0625rem;
+    background: rgba(30, 58, 138, 0.3);
+  }
+
+  .igloo-step-connector.is-complete {
+    background: #2563eb;
+  }
+
+  .igloo-confirm-shell {
+    border-color: rgba(96, 165, 250, 0.24);
+    background:
+      linear-gradient(180deg, rgba(37, 99, 235, 0.1), rgba(15, 23, 42, 0.24)),
+      rgba(15, 23, 42, 0.68);
+  }
+
+  .igloo-confirm-kicker {
+    color: var(--igloo-shell-accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .igloo-confirm-primary {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    background: rgba(15, 23, 42, 0.5);
+  }
+
+  .igloo-confirm-primary strong {
+    font-size: 1rem;
+    color: #eff6ff;
+  }
+
+  .igloo-confirm-label,
+  .igloo-confirm-item > span {
+    color: var(--igloo-shell-accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .igloo-confirm-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .igloo-confirm-item {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(96, 165, 250, 0.12);
+    background: rgba(15, 23, 42, 0.42);
+  }
+
+  .igloo-confirm-item code,
+  .igloo-confirm-relays code {
+    display: block;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.68);
+    border: 1px solid rgba(96, 165, 250, 0.1);
+    color: #bfdbfe;
+    font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+    font-size: 0.76rem;
+    overflow: auto;
+    word-break: break-word;
+  }
+
+  .igloo-confirm-relays {
+    display: grid;
+    gap: 6px;
+  }
+
+  .igloo-qr-shell {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .igloo-qr-grid {
+    display: grid;
+    grid-template-columns: repeat(21, 10px);
+    grid-template-rows: repeat(21, 10px);
+    gap: 2px;
+    padding: 14px;
+    border-radius: 14px;
+    background: white;
+  }
+
+  .igloo-qr-grid span {
+    display: block;
+    inline-size: 10px;
+    block-size: 10px;
+    background: white;
+  }
+
+  .igloo-qr-grid span.is-on {
+    background: #020617;
+  }
+
+  .igloo-diagnostics-tabs {
+    margin-bottom: 8px;
+  }
+
+  .igloo-settings-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .igloo-confirm-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .igloo-create-profile-passwords {
+      grid-template-columns: 1fr;
+    }
+
+    .igloo-task-points {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .igloo-toggle-row {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 10px;
+    padding: 10px 11px;
+  }
+
+  .igloo-toggle-row input {
+    inline-size: 16px;
+    block-size: 16px;
+    margin-top: 1px;
+  }
+
+  .igloo-toggle-row span {
+    display: grid;
+    gap: 2px;
+  }
+
+  .igloo-toggle-row strong {
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+
+  .igloo-toggle-row small {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .igloo-flow-root details {
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 12px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.48);
+  }
+
+  .igloo-flow-root details summary {
+    cursor: pointer;
+    color: var(--igloo-shell-accent);
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .igloo-shell-app {
+    grid-template-columns: 1fr;
+  }
+
+  .igloo-shell-rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--igloo-shell-line);
+  }
+
+  .igloo-panel-grid,
+  .igloo-banner-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .igloo-shell-hero {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 880px) {
+  .igloo-entry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .igloo-entry-tile {
+    min-height: auto;
+  }
+}
