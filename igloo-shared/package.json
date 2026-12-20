@@ -9,7 +9,7 @@
     "./testing/vitest-base": "./src/testing/vitest-base.ts"
   },
   "scripts": {
-    "build:browser-wasm": "./scripts/build-bridge-wasm.sh",
+    "build:browser-wasm": "sh ./scripts/build-bridge-wasm.sh",
     "test:typecheck": "bunx tsc --noEmit",
     "test:browser-wasm-exports": "node ./scripts/check-bridge-wasm-exports.mjs",
     "test:unit": "vitest run"
