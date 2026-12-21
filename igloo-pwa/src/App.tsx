@@ -42,6 +42,8 @@ import {
   WelcomeReturningHero,
   WelcomeDeleteModal,
   WelcomeUnlockModal,
+  LocaleProvider,
+  useLocale,
   CRITICAL_E2E_TEST_IDS,
   observabilityEventsToEventRows,
   passwordManagerOptOutProps,
@@ -53,6 +55,7 @@ import {
   type SignerDashboardViewModel,
   type WelcomeReturningProfileModel,
   type WelcomeResumableDeviceModel,
+  type Translate,
 } from 'igloo-ui';
 import {
   pingRelay,
@@ -77,10 +80,10 @@ function hexToBytes(hex: string): Uint8Array {
   return bytes;
 }
 
-const CREATE_FLOW_STEPS = ['Create Keyset', 'Select Share', 'Save Profile', 'Distribute Shares'];
-const IMPORT_FLOW_STEPS = ['Import Profile', 'Save Profile'];
-const ONBOARD_FLOW_STEPS = ['Input Package', 'Onboard Device', 'Save Profile'];
-const RECOVER_FLOW_STEPS = ['Collect Shares', 'Recover Key'];
+const createFlowSteps = (t: Translate) => [t('flow.step.create'), t('flow.step.selectShare'), t('flow.step.saveProfile'), t('flow.step.distribute')];
+const importFlowSteps = (t: Translate) => [t('flow.step.import'), t('flow.step.saveProfile')];
+const onboardFlowSteps = (t: Translate) => [t('flow.step.inputPackage'), t('flow.step.onboard'), t('flow.step.saveProfile')];
+const recoverFlowSteps = (t: Translate) => [t('flow.step.collectShares'), t('flow.step.recoverKey')];
 
 function toPwaEventRows(lines: string[] = []): EventLogRowModel[] {
   return lines.map((line, index) => ({
@@ -92,7 +95,7 @@ function toPwaEventRows(lines: string[] = []): EventLogRowModel[] {
   }));
 }
 
-function formatUiError(error: unknown) {
+function rawErrorMessage(error: unknown): string | null {
   if (error instanceof Error && error.message.trim()) return error.message;
   if (typeof error === 'string' && error.trim()) return error;
   if (error && typeof error === 'object') {
@@ -105,7 +108,29 @@ function formatUiError(error: unknown) {
       // Fall through to the generic message below.
     }
   }
-  return 'Unexpected error.';
+  return null;
+}
+
+// Map known English/runtime errors to plain guidance, keeping the original
+// message in parentheses so it can still be reported verbatim.
+function formatUiError(error: unknown, t: Translate) {
+  const raw = rawErrorMessage(error);
+  if (!raw) return t('error.unexpected');
+  const lower = raw.toLowerCase();
+  let friendly: string | null = null;
+  if (lower.includes('device passphrase') || lower.includes('enter the device passphrase')) {
+    friendly = t('error.passphraseRequired');
+  } else if (lower.includes('bfonboard') || lower.includes('codec error') || lower.includes('invalid') && lower.includes('package')) {
+    friendly = t('error.invalidPackage');
+  } else if (lower.includes('timed out') || lower.includes('timeout')) {
+    friendly = t('error.timeout');
+  } else if (lower.includes('passwords do not match') || lower.includes('confirmation does not match')) {
+    friendly = t('error.passwordMismatch');
+  } else if (lower.includes('incorrect password') || lower.includes('wrong password') || lower.includes('decrypt')) {
+    friendly = t('error.incorrectPassword');
+  }
+  if (!friendly || friendly === raw) return raw;
+  return `${friendly} ${t('error.original', { message: raw })}`;
 }
 
 type OperatorSettingsDraft = {
@@ -181,6 +206,7 @@ type PwaRuntimeStatus = {
 };
 
 function derivePwaPeers(
+  t: Translate,
   policies: Array<{
     pubkey: string;
     effective_policy: {
@@ -194,12 +220,12 @@ function derivePwaPeers(
 
   for (const [index, policy] of policies.entries()) {
     base.set(policy.pubkey.toLowerCase(), {
-      alias: `Peer ${index + 1}`,
+      alias: t('peers.alias', { idx: index + 1 }),
       pubkey: policy.pubkey.toLowerCase(),
       send: policy.effective_policy.request.sign,
       receive: policy.effective_policy.respond.sign,
       state: 'offline',
-      statusLabel: 'offline',
+      statusLabel: t('peers.offline'),
       lastSeen: null,
       incomingAvailable: 0,
       outgoingAvailable: 0,
@@ -213,12 +239,12 @@ function derivePwaPeers(
     const normalized = peer.toLowerCase();
     const existing = base.get(normalized);
     base.set(normalized, {
-      alias: existing?.alias ?? `Peer ${index + 1}`,
+      alias: existing?.alias ?? t('peers.alias', { idx: index + 1 }),
       pubkey: normalized,
       send: existing?.send ?? true,
       receive: existing?.receive ?? true,
       state: 'idle',
-      statusLabel: 'known',
+      statusLabel: t('peers.known'),
       lastSeen: existing?.lastSeen ?? null,
       incomingAvailable: existing?.incomingAvailable ?? 0,
       outgoingAvailable: existing?.outgoingAvailable ?? 0,
@@ -231,7 +257,7 @@ function derivePwaPeers(
     const normalized = peer.pubkey.toLowerCase();
     const existing = base.get(normalized);
     base.set(normalized, {
-      alias: existing?.alias ?? `Peer ${peer.idx}`,
+      alias: existing?.alias ?? t('peers.alias', { idx: peer.idx }),
       pubkey: normalized,
       send: existing?.send ?? true,
       receive: existing?.receive ?? true,
@@ -240,7 +266,7 @@ function derivePwaPeers(
       // mapping flagged sign-ready peers as 'warning', contradicting the
       // 'sign-ready' status label and the shared adapter.)
       state: peer.online ? (peer.can_sign ? 'online' : 'idle') : peer.known ? 'warning' : 'offline',
-      statusLabel: peer.can_sign ? 'sign-ready' : peer.online ? 'online' : peer.known ? 'known' : 'offline',
+      statusLabel: peer.can_sign ? t('peers.signReady') : peer.online ? t('peers.onlineLabel') : peer.known ? t('peers.known') : t('peers.offline'),
       lastSeen: peer.last_seen,
       incomingAvailable: peer.incoming_available,
       outgoingAvailable: peer.outgoing_available,
@@ -252,15 +278,15 @@ function derivePwaPeers(
   return Array.from(base.values()).sort((a, b) => a.pubkey.localeCompare(b.pubkey));
 }
 
-function derivePendingOperations(runtimeStatus: unknown) {
+function derivePendingOperations(t: Translate, runtimeStatus: unknown) {
   const summary = (runtimeStatus ?? null) as PwaRuntimeStatus | null;
   return (summary?.pending_operations ?? []).map((operation) => ({
     id: operation.request_id,
     operationLabel: operation.op_type,
-    thresholdLabel: `threshold ${operation.threshold}`,
+    thresholdLabel: t('ops.threshold', { threshold: operation.threshold }),
     startedLabel: formatRuntimeTimestamp(operation.started_at),
     timeoutLabel: formatRuntimeTimestamp(operation.timeout_at),
-    responseLabel: `${Array.isArray(operation.collected_responses) ? operation.collected_responses.length : 0} responses`,
+    responseLabel: t('ops.responseCount', { count: Array.isArray(operation.collected_responses) ? operation.collected_responses.length : 0 }),
   }));
 }
 
@@ -270,18 +296,19 @@ function formatRuntimeTimestamp(value: number | null) {
   return new Date(normalized).toLocaleString();
 }
 
-function deriveRuntimeSummaryLabel(runtimeSnapshot: ReturnType<typeof useStore>['runtimeSnapshot']) {
-  if (!runtimeSnapshot?.active) return 'Signer Stopped';
+function deriveRuntimeSummaryLabel(t: Translate, runtimeSnapshot: ReturnType<typeof useStore>['runtimeSnapshot']) {
+  if (!runtimeSnapshot?.active) return t('status.stopped');
   const readiness = runtimeSnapshot.readiness ?? null;
   if (readiness && (!readiness.sign_ready || !readiness.ecdh_ready || !readiness.restore_complete)) {
-    return 'Signer Running (Degraded)';
+    return t('status.degraded');
   }
-  return 'Signer Running';
+  return t('status.running');
 }
 
 // Summary line for the export modal, e.g.
 // "Share #1 · Keyset: My Signing Key · 2 relays · 3 peers".
 function deriveSignerDashboardView(
+  t: Translate,
   profile: ReturnType<typeof useStore>['profiles'][number] | null,
   runtimeSnapshot: ReturnType<typeof useStore>['runtimeSnapshot'],
   peerPermissionStates: ReturnType<typeof useStore>['peerPermissionStates'],
@@ -292,44 +319,47 @@ function deriveSignerDashboardView(
   const readiness = (runtimeSnapshot?.readiness ?? null) as (PwaRuntimeReadiness & { threshold?: number }) | null;
   const peerTotal = summary?.metadata?.peers?.length ? summary.metadata.peers.length + 1 : null;
   const thresholdLabel =
-    typeof readiness?.threshold === 'number' && peerTotal ? `${readiness.threshold}/${peerTotal}` : 'threshold n/a';
+    typeof readiness?.threshold === 'number' && peerTotal ? `${readiness.threshold}/${peerTotal}` : t('status.thresholdNA');
 
   return {
-    profileName: profile.label || 'Unnamed device',
+    profileName: profile.label || t('status.unnamedDevice'),
     thresholdLabel,
-    memberLabel: Number.isFinite(profile.member_idx) ? `Share #${profile.member_idx}` : undefined,
+    memberLabel: Number.isFinite(profile.member_idx) ? t('status.share', { idx: profile.member_idx }) : undefined,
     publicKeyLabel: profile.group_public_key,
     shareLabel: profile.share_public_key,
     groupKey: toDashboardKey(profile.group_public_key),
     shareKey: toDashboardKey(profile.share_public_key),
     running: Boolean(runtimeSnapshot?.active),
-    readinessLabel: deriveRuntimeSummaryLabel(runtimeSnapshot),
-    relaySummary: runtimeSnapshot?.active ? 'Browser runtime connected' : 'Runtime stopped',
+    readinessLabel: deriveRuntimeSummaryLabel(t, runtimeSnapshot),
+    relaySummary: runtimeSnapshot?.active ? t('signer.relayConnected') : t('signer.relayStopped'),
     pendingApprovalRows: (runtimeSnapshot?.pending_sign_approvals ?? []).map((approval) => ({
       id: approval.request_id,
-      methodLabel: 'SIGN',
-      peerLabel: `Share #${approval.sender_idx} · ${approval.sender.slice(0, 12)}…`,
-      detailLabel: [
-        approval.kind ? `kind: ${approval.kind}` : null,
-        ...approval.hashes_hex.map((hash) => `hash: ${hash}`),
-        approval.content ? `content: ${approval.content}` : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      expiresLabel: `received ${formatRuntimeTimestamp(approval.received_at)}`,
+      methodLabel: t('approvals.sign'),
+      peerLabel: `${t('approvals.from', { idx: approval.sender_idx })} · ${approval.sender.slice(0, 12)}…`,
+      kindLabel:
+        approval.kind === '1'
+          ? t('approvals.kindNote')
+          : approval.kind === '0'
+            ? t('approvals.kindProfile')
+            : approval.kind
+              ? t('approvals.kind', { kind: approval.kind })
+              : undefined,
+      contentLabel: approval.content || undefined,
+      detailLabel: approval.hashes_hex.map((hash) => t('approvals.hash', { hash })).join(' · '),
+      expiresLabel: t('approvals.received', { time: formatRuntimeTimestamp(approval.received_at) }),
     })),
-    peerRows: derivePwaPeers(peerPermissionStates, runtimeSnapshot?.runtime_status).map((peer) => ({
+    peerRows: derivePwaPeers(t, peerPermissionStates, runtimeSnapshot?.runtime_status).map((peer) => ({
       id: peer.pubkey,
       alias: peer.alias,
       pubkey: peer.pubkey,
       state: peer.state,
       statusLabel: peer.statusLabel ?? peer.state,
-      lastSeenLabel: peer.lastSeen ? `last seen ${formatRuntimeTimestamp(peer.lastSeen)}` : undefined,
+      lastSeenLabel: peer.lastSeen ? t('peers.lastSeen', { time: formatRuntimeTimestamp(peer.lastSeen) }) : undefined,
       incomingAvailable: peer.incomingAvailable,
       outgoingAvailable: peer.outgoingAvailable,
       outgoingSpent: peer.outgoingSpent,
     })),
-    pendingOperationRows: derivePendingOperations(runtimeSnapshot?.runtime_status),
+    pendingOperationRows: derivePendingOperations(t, runtimeSnapshot?.runtime_status),
     // Prefer structured events (domain/event tags + filter); fall back to the
     // formatted log lines for sessions that only surface plain strings.
     eventRows: runtimeSnapshot?.events?.length
@@ -367,12 +397,12 @@ function isPaperWelcomeSurface(store: ReturnType<typeof useStore>) {
   return store.activeView === 'landing' || store.activeView === 'create-generate';
 }
 
-function deriveHeaderTaskLabel(activeView: ReturnType<typeof useStore>['activeView']) {
-  if (activeView.startsWith('create')) return 'Create';
-  if (activeView.startsWith('rotate')) return 'Rotate';
-  if (activeView.startsWith('onboard')) return 'Onboard';
-  if (activeView.startsWith('load')) return 'Import';
-  return 'Installable browser workspace';
+function deriveHeaderTaskLabel(t: Translate, activeView: ReturnType<typeof useStore>['activeView']) {
+  if (activeView.startsWith('create')) return t('header.task.create');
+  if (activeView.startsWith('rotate')) return t('header.task.rotate');
+  if (activeView.startsWith('onboard')) return t('header.task.onboard');
+  if (activeView.startsWith('load')) return t('header.task.import');
+  return t('header.task.workspace');
 }
 
 function deriveWelcomeReturningProfile(profile: ReturnType<typeof useStore>['profiles'][number]) {
@@ -428,6 +458,7 @@ export function RecoverPrivateKeyView({
   recovered: { nsec: string; signingKeyHex: string };
   onClear: () => void;
 }) {
+  const { t } = useLocale();
   const [revealed, setRevealed] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [qrOpen, setQrOpen] = React.useState(false);
@@ -488,8 +519,8 @@ export function RecoverPrivateKeyView({
   return (
     <>
       <PublicTaskShell>
-        <StepProgress steps={RECOVER_FLOW_STEPS} active={1} />
-        <PageBackLink label="Back to Welcome" onBack={onClear} />
+        <StepProgress steps={recoverFlowSteps(t)} active={1} />
+        <PageBackLink label={t('flow.backWelcome')} onBack={onClear} />
         <PublicTaskTitle
           title="Recover Private Key"
           description="Your private key has been recovered. Please handle it with care!"
@@ -574,6 +605,7 @@ export function RecoverPrivateKeyView({
 }
 
 function AppShell() {
+  const { t } = useLocale();
   const store = useStore();
   const [uiError, setUiError] = React.useState<string | null>(null);
   const [welcomeUnlockProfileId, setWelcomeUnlockProfileId] = React.useState<string | null>(null);
@@ -665,8 +697,8 @@ function AppShell() {
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .map((record) => ({
         id: record.id,
-        label: record.label ?? `Device ${record.id.slice(0, 8)}`,
-        metaLabel: `${record.profileCount} profile${record.profileCount === 1 ? '' : 's'}`,
+        label: record.label ?? t('welcome.device', { id: record.id.slice(0, 8) }),
+        metaLabel: t('welcome.profileCount', { count: record.profileCount }),
       }));
   }, []);
 
@@ -718,7 +750,7 @@ function AppShell() {
       setUiError(null);
       await action();
     } catch (error) {
-      setUiError(formatUiError(error));
+      setUiError(formatUiError(error, t));
     }
   }, []);
 
@@ -772,7 +804,7 @@ function AppShell() {
         await store.loadStoredProfile(welcomeUnlockProfileId, welcomeUnlockPassword);
         closeWelcomeUnlock();
       } catch {
-        setWelcomeUnlockError('Incorrect password. Please try again.');
+        setWelcomeUnlockError(t('error.incorrectPassword'));
       } finally {
         setWelcomeUnlockSubmitting(false);
       }
@@ -837,10 +869,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={CREATE_FLOW_STEPS} active={0} />
+          <StepProgress steps={createFlowSteps(t)} active={0} />
           <PublicTaskTitle
-            title="Create Keyset"
-            description="Define the group profile for a new keyset. After generation, choose which share stays on this device, then distribute the rest."
+            title={t('flow.createKeyset')}
+            description={t('flow.createKeysetDesc')}
           />
           {store.drafts.createForm.mode === 'new' ? (
             <CreateFlowGenerateCard
@@ -862,7 +894,7 @@ function AppShell() {
                 data-testid={CRITICAL_E2E_TEST_IDS.createModeNew}
                 onClick={() => store.updateCreateForm('mode', 'new')}
               >
-                New Keyset
+                {t('flow.newKeyset')}
               </Button>
               <Button
                 type="button"
@@ -871,7 +903,7 @@ function AppShell() {
                 data-testid={CRITICAL_E2E_TEST_IDS.createModeRotate}
                 onClick={() => store.updateCreateForm('mode', 'rotate')}
               >
-                Rotate Existing
+                {t('flow.rotateExisting')}
               </Button>
             </div>
           ) : null}
@@ -906,10 +938,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={CREATE_FLOW_STEPS} active={1} />
+          <StepProgress steps={createFlowSteps(t)} active={1} />
           <PublicTaskTitle
-            title="Select Share"
-            description="Choose which share stays on this device. The group public key identifies the shared signer for every device."
+            title={t('flow.selectShare')}
+            description={t('flow.selectShareDesc')}
           />
           <CreateFlowShareSelection
             shares={store.pendingKeyset.shares}
@@ -936,10 +968,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={CREATE_FLOW_STEPS} active={2} />
+          <StepProgress steps={createFlowSteps(t)} active={2} />
           <PublicTaskTitle
-            title="Save Profile"
-            description="Name and protect the local profile before remote shares are packaged for distribution."
+            title={t('flow.saveProfile')}
+            description={t('flow.saveProfileDesc')}
           />
           <CreateFlowProfileSetup
             draft={{
@@ -948,7 +980,7 @@ function AppShell() {
               primarySecret: store.draftSecrets.profileFormPassword,
               secondarySecret: store.draftSecrets.profileFormConfirm,
             }}
-            actionLabel="Next Step"
+            actionLabel={t('flow.next')}
             onLabelChange={(value) => store.updateProfileForm('label', value)}
             onPrimarySecretChange={(value) => store.updateProfileFormPassword('password', value)}
             onSecondarySecretChange={(value) => store.updateProfileFormPassword('confirmPassword', value)}
@@ -997,14 +1029,14 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={CREATE_FLOW_STEPS} active={3} />
+          <StepProgress steps={createFlowSteps(t)} active={3} />
           <PublicTaskTitle
-            title="Distribute Shares"
-            description="Create each remote onboarding package, set its peer permissions, and mark it delivered when the package has been handed off."
+            title={t('flow.distribute')}
+            description={t('flow.distributeDesc')}
           />
           <CreateFlowDistributionSection
-            sectionTitle="Remote Shares"
-            sectionDescription="Each share can be copied, saved, shown as a QR package, or marked delivered after handoff."
+            sectionTitle={t('flow.remoteShares')}
+            sectionDescription={t('flow.remoteSharesDesc')}
             beforeCards={
               <OnboardingClientCard
                 running={Boolean(store.runtimeSnapshot?.active)}
@@ -1054,7 +1086,7 @@ function AppShell() {
           <QrPayloadModal
             open={Boolean(session.qr_package)}
             onClose={() => store.closeQrPackage()}
-            title="Onboarding Package QR"
+            title={t('flow.qrTitle')}
             label={session.qr_package?.label}
             payload={session.qr_package?.package_text ?? ''}
           />
@@ -1068,11 +1100,11 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={IMPORT_FLOW_STEPS} active={0} />
-          <PageBackLink label="Back to Welcome" onBack={goToLanding} />
+          <StepProgress steps={importFlowSteps(t)} active={0} />
+          <PageBackLink label={t('flow.backWelcome')} onBack={goToLanding} />
           <PublicTaskTitle
-            title="Import Device Profile"
-            description="Import an existing signing device using an encrypted backup."
+            title={t('flow.importTitle')}
+            description={t('flow.importDesc')}
           />
           <section className="igloo-flow-root">
             <ImportProfileEntry
@@ -1093,24 +1125,24 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={IMPORT_FLOW_STEPS} active={0} />
-          <PageBackLink label="Back to Welcome" onBack={goToLanding} />
+          <StepProgress steps={importFlowSteps(t)} active={0} />
+          <PageBackLink label={t('flow.backWelcome')} onBack={goToLanding} />
           <PublicTaskTitle
-            title="Import Error"
-            description="We couldn't import this profile backup. Resolve the issue below and try again."
+            title={t('flow.importError')}
+            description={t('flow.importErrorDesc')}
           />
           <section className="igloo-flow-root">
             <div className="igloo-onboard-form">
               <WarningCard
-                title="Import Failed"
+                title={t('flow.importFailed')}
                 message={store.pendingLoadError ?? 'We couldn’t import this profile backup.'}
               />
               <div className="igloo-onboard-action-row">
                 <Button type="button" onClick={() => store.clearLoadError()}>
-                  Try Again
+                  {t('flow.tryAgain')}
                 </Button>
                 <Button type="button" variant="secondary" onClick={goToLanding}>
-                  Back to Welcome
+                  {t('flow.backWelcome')}
                 </Button>
               </div>
             </div>
@@ -1126,11 +1158,11 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={IMPORT_FLOW_STEPS} active={1} />
-          <PageBackLink label="Back" onBack={() => store.setActiveView('load-import')} />
+          <StepProgress steps={importFlowSteps(t)} active={1} />
+          <PageBackLink label={t('flow.back')} onBack={() => store.setActiveView('load-import')} />
           <PublicTaskTitle
-            title="Save Profile"
-            description="Name this local profile, protect it with a password, and choose the relays it should use."
+            title={t('flow.saveProfile')}
+            description={t('flow.saveProfileDesc')}
           />
           <section className="igloo-flow-root">
             <CreateFlowProfileSetup
@@ -1141,7 +1173,7 @@ function AppShell() {
                 secondarySecret: store.draftSecrets.importSaveFormConfirm,
               }}
               lockIdentity
-              actionLabel="Launch Signer"
+              actionLabel={t('flow.launchSigner')}
               onLabelChange={(value) => store.updateImportSaveForm('label', value)}
               onPrimarySecretChange={(value) => store.updateImportSavePassword('password', value)}
               onSecondarySecretChange={(value) => store.updateImportSavePassword('confirmPassword', value)}
@@ -1160,11 +1192,11 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={ONBOARD_FLOW_STEPS} active={0} />
-          <PageBackLink label="Back to Welcome" onBack={goToLanding} />
+          <StepProgress steps={onboardFlowSteps(t)} active={0} />
+          <PageBackLink label={t('flow.backWelcome')} onBack={goToLanding} />
           <PublicTaskTitle
-            title="Input Package"
-            description="Create a new signing device from an onboarding package."
+            title={t('flow.inputPackage')}
+            description={t('flow.inputPackageDesc')}
           />
           <section className="igloo-flow-root">
             <OnboardPackageEntry
@@ -1173,7 +1205,7 @@ function AppShell() {
               onPackageTextChange={(value) => store.updateOnboardConnectForm('packageText', value)}
               onPasswordChange={(value) => store.updateOnboardConnectPassword(value)}
               onConnect={() => void run(() => store.connectOnboardingPackage())}
-              actionLabel="Next Step"
+              actionLabel={t('flow.next')}
             />
           </section>
         </PublicTaskShell>
@@ -1186,10 +1218,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={ONBOARD_FLOW_STEPS} active={1} />
+          <StepProgress steps={onboardFlowSteps(t)} active={1} />
           <section className="igloo-flow-root">
             <OnboardHandshakePanel
-              title="Onboard Device"
+              title={t('flow.onboardDevice')}
               packageText={store.drafts.onboardConnectForm.packageText}
               keysetName="My Signing Key"
               thresholdLabel="2/3"
@@ -1207,10 +1239,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={ONBOARD_FLOW_STEPS} active={1} />
+          <StepProgress steps={onboardFlowSteps(t)} active={1} />
           <PublicTaskTitle
-            title="Onboarding Failed"
-            description="We couldn't finish onboarding this device. Review the details below and retry."
+            title={t('flow.onboardFailed')}
+            description={t('flow.onboardFailedDesc')}
           />
           <section className="igloo-flow-root">
             <OnboardFailedPanel
@@ -1234,10 +1266,10 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={ONBOARD_FLOW_STEPS} active={2} />
+          <StepProgress steps={onboardFlowSteps(t)} active={2} />
           <PublicTaskTitle
-            title="Save Profile"
-            description="Name and protect this profile on the device before launching the signer."
+            title={t('flow.saveProfile')}
+            description={t('flow.saveProfileDesc')}
           />
           <section className="igloo-flow-root">
             <CreateFlowProfileSetup
@@ -1249,7 +1281,7 @@ function AppShell() {
               }}
               lockIdentity
               lockName={false}
-              actionLabel="Launch Signer"
+              actionLabel={t('flow.launchSigner')}
               onLabelChange={(value) => store.updateOnboardSaveForm('label', value)}
               onPrimarySecretChange={(value) => store.updateOnboardSavePassword('password', value)}
               onSecondarySecretChange={(value) => store.updateOnboardSavePassword('confirmPassword', value)}
@@ -1385,8 +1417,8 @@ function AppShell() {
     return (
       <>
         <PublicTaskShell>
-          <StepProgress steps={RECOVER_FLOW_STEPS} active={0} />
-          <PageBackLink label="Back to Welcome" onBack={goToLanding} />
+          <StepProgress steps={recoverFlowSteps(t)} active={0} />
+          <PageBackLink label={t('flow.backWelcome')} onBack={goToLanding} />
           <PublicTaskTitle
             title="Collect Shares"
             description="Collect enough existing source packages to recover this key. Once the threshold is met, you can reveal and export the recovered private key."
@@ -1426,12 +1458,12 @@ function AppShell() {
   function renderDashboardNav() {
     if (store.activeView !== 'dashboard') return undefined;
     const items: Array<{ key: 'signer' | 'permissions' | 'settings'; label: string; testId: string }> = [
-      { key: 'signer', label: 'Dashboard', testId: CRITICAL_E2E_TEST_IDS.dashboardTabSigner },
-      { key: 'permissions', label: 'Permissions', testId: CRITICAL_E2E_TEST_IDS.dashboardTabPermissions },
-      { key: 'settings', label: 'Settings', testId: CRITICAL_E2E_TEST_IDS.dashboardTabSettings },
+      { key: 'signer', label: t('nav.dashboard'), testId: CRITICAL_E2E_TEST_IDS.dashboardTabSigner },
+      { key: 'permissions', label: t('nav.permissions'), testId: CRITICAL_E2E_TEST_IDS.dashboardTabPermissions },
+      { key: 'settings', label: t('nav.settings'), testId: CRITICAL_E2E_TEST_IDS.dashboardTabSettings },
     ];
     return (
-      <nav className="igloo-dashboard-nav" aria-label="Dashboard sections">
+      <nav className="igloo-dashboard-nav" aria-label={t('nav.aria')}>
         {items.map((item) => {
           const active = store.activeDashboardTab === item.key;
           return (
@@ -1454,8 +1486,8 @@ function AppShell() {
 
   function renderDashboard() {
     const runtimeState = store.runtimeSnapshot?.active ? 'running' : 'stopped';
-    const runtimeControlLabel = runtimeState === 'running' ? 'Stop Signer' : 'Start Signer';
-    const signerView = deriveSignerDashboardView(selectedProfile, store.runtimeSnapshot, store.peerPermissionStates);
+    const runtimeControlLabel = runtimeState === 'running' ? t('signer.stop') : t('signer.start');
+    const signerView = deriveSignerDashboardView(t, selectedProfile, store.runtimeSnapshot, store.peerPermissionStates);
     const policyView = derivePolicyDashboardView(Boolean(store.runtimeSnapshot?.active), store.peerPermissionStates);
 
     return (
@@ -1464,8 +1496,8 @@ function AppShell() {
             <div role="tabpanel" id="operator-panel-signer" aria-labelledby="operator-tab-signer">
               <OperatorSignerPanel
                 view={signerView}
-                introMessage="The browser signer runs locally inside the PWA workbench. This dashboard mirrors the operator workflow used by igloo-chrome."
-                emptyDescription="Load or onboard a device profile before opening the signer dashboard."
+                introMessage={t('signer.intro')}
+                emptyDescription={t('signer.emptyDesc')}
                 runtimeControlLabel={runtimeControlLabel}
                 copiedField={dashboardCopiedField}
                 onCopyGroupKey={(format) => copyDashboardKey('group', signerView?.groupKey, format)}
@@ -1676,7 +1708,7 @@ function AppShell() {
         <AppHeader
           mode={deriveHeaderMode(store.activeView)}
           logoSrc="icon.svg"
-          taskLabel={deriveHeaderTaskLabel(store.activeView)}
+          taskLabel={deriveHeaderTaskLabel(t, store.activeView)}
           profileName={selectedProfile?.label}
           actions={renderDashboardNav()}
         />
@@ -1764,8 +1796,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <StoreProvider>
-      <AppShell />
-    </StoreProvider>
+    <LocaleProvider>
+      <StoreProvider>
+        <AppShell />
+      </StoreProvider>
+    </LocaleProvider>
   );
 }

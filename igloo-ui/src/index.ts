@@ -12,6 +12,8 @@ export { cn } from './lib/utils';
 export { CRITICAL_E2E_TEST_IDS } from './lib/e2e-test-ids';
 export type { CriticalE2ETestId } from './lib/e2e-test-ids';
 export { passwordManagerOptOutProps } from './lib/password-manager';
+export { LocaleProvider, LanguageToggle, useLocale } from './lib/i18n';
+export type { Locale, MessageKey, Translate } from './lib/i18n';
 
 /* ------------------------------------------------------------------ */
 /* design tokens, view models & runtime adapters                      */

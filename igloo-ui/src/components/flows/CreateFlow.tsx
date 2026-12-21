@@ -8,6 +8,7 @@ import { StatusDot } from '../ui/status-indicator';
 import { Textarea } from '../ui/textarea';
 import { CRITICAL_E2E_TEST_IDS } from '../../lib/e2e-test-ids';
 import { passwordManagerOptOutProps } from '../../lib/password-manager';
+import { useLocale } from '../../lib/i18n';
 
 export type SharedCreateFormState = {
   groupName: string;
@@ -684,6 +685,7 @@ export function CreateFlowProfileSetup({
   // their own device while the keyset relays stay locked.
   lockName?: boolean;
 }) {
+  const { t } = useLocale();
   const relayRows = draft.relayUrls
     .split(/\r?\n/)
     .map((relay) => relay.trim())
@@ -692,8 +694,8 @@ export function CreateFlowProfileSetup({
   return (
     <div className="igloo-create-profile-form">
       <label className="igloo-create-profile-field">
-        <span>Profile Name</span>
-        <small>A name for this profile to identify it in the peer list.</small>
+        <span>{t('profile.name')}</span>
+        <small>{t('profile.nameHelp')}</small>
         <input
           aria-label="Device Profile Name"
           data-testid={CRITICAL_E2E_TEST_IDS.saveProfileName}
@@ -705,12 +707,12 @@ export function CreateFlowProfileSetup({
 
       <section className="igloo-create-profile-section">
         <header>
-          <h3>Profile Password</h3>
-          <p>This password encrypts your profile on this device. You'll need it each time you unlock it.</p>
+          <h3>{t('profile.passwordTitle')}</h3>
+          <p>{t('profile.passwordDesc')}</p>
         </header>
         <div className="igloo-create-profile-passwords">
           <label>
-            <span>Password</span>
+            <span>{t('profile.password')}</span>
             <PasswordField
               aria-label="Device Password"
               data-testid={CRITICAL_E2E_TEST_IDS.saveProfilePassword}
@@ -719,7 +721,7 @@ export function CreateFlowProfileSetup({
             />
           </label>
           <label>
-            <span>Confirm Password</span>
+            <span>{t('profile.confirm')}</span>
             <PasswordField
               aria-label="Confirm Password"
               data-testid={CRITICAL_E2E_TEST_IDS.saveProfileConfirm}
@@ -732,7 +734,7 @@ export function CreateFlowProfileSetup({
 
       <section className="igloo-create-profile-section">
         <header>
-          <h3>Relays</h3>
+          <h3>{t('profile.relays')}</h3>
         </header>
         <RelayList
           relays={relayRows}
@@ -1177,6 +1179,7 @@ export function OnboardPackageEntry({
   onConnect: () => void;
   actionLabel?: string;
 }) {
+  const { t } = useLocale();
   const hasPackage = packageText.trim().startsWith('bfonboard1');
 
   return (
@@ -1184,10 +1187,10 @@ export function OnboardPackageEntry({
       <section className="igloo-onboard-package-section">
         <label className="igloo-onboard-field">
           <span className="igloo-create-label-with-help">
-            Onboarding Package
+            {t('onboard.package')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
-          <small>Paste a bfonboard1... package or scan its QR code.</small>
+          <small>{t('onboard.packageHelp')}</small>
           <Textarea
             aria-label="bfonboard"
             data-testid={CRITICAL_E2E_TEST_IDS.onboardPackageInput}
@@ -1197,24 +1200,26 @@ export function OnboardPackageEntry({
           />
         </label>
         <div className="igloo-onboard-scan-row">
-          <Button type="button" variant="secondary">
+          <Button type="button" variant="secondary" disabled aria-disabled="true">
             <QrCode size={15} aria-hidden="true" />
-            Scan QR
+            {t('onboard.scanQr')}
           </Button>
+          <small>{t('onboard.scanQrHelp')}</small>
         </div>
         {hasPackage ? (
-          <p className="igloo-onboard-valid-status">Valid package format</p>
+          <p className="igloo-onboard-valid-status">{t('onboard.validFormat')}</p>
         ) : null}
       </section>
       <div className="igloo-onboard-divider" />
       <section className="igloo-onboard-package-section">
         <label className="igloo-onboard-field">
           <span className="igloo-create-label-with-help">
-            Encryption Password
+            {t('onboard.password')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
+          <small>{t('onboard.passwordHelp')}</small>
           <PasswordField
-            aria-label="Encryption Password"
+            aria-label={t('onboard.password')}
             data-testid={CRITICAL_E2E_TEST_IDS.onboardPasswordInput}
             value={password}
             onChange={(event) => onPasswordChange(event.target.value)}
@@ -1243,17 +1248,18 @@ export function ImportProfileEntry({
   onNext: () => void;
   actionLabel?: string;
 }) {
+  const { t } = useLocale();
   return (
     <div className="igloo-onboard-form">
       <section className="igloo-onboard-package-section">
         <label className="igloo-onboard-field">
           <span className="igloo-create-label-with-help">
-            Profile Backup
+            {t('import.backup')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
-          <small>Paste the encrypted profile backup string.</small>
+          <small>{t('import.backupHelp')}</small>
           <Textarea
-            aria-label="Profile Backup"
+            aria-label={t('import.backup')}
             data-testid={CRITICAL_E2E_TEST_IDS.importProfileInput}
             value={profileString}
             onChange={(event) => onProfileStringChange(event.target.value)}
@@ -1265,11 +1271,11 @@ export function ImportProfileEntry({
       <section className="igloo-onboard-package-section">
         <label className="igloo-onboard-field">
           <span className="igloo-create-label-with-help">
-            Backup Password
+            {t('import.password')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
           <PasswordField
-            aria-label="Backup Password"
+            aria-label={t('import.password')}
             data-testid={CRITICAL_E2E_TEST_IDS.importPasswordInput}
             value={password}
             onChange={(event) => onPasswordChange(event.target.value)}
@@ -1523,6 +1529,7 @@ export function OnboardCompletePanel({
   onConfirmPasswordChange: (value: string) => void;
   onSave: () => void;
 }) {
+  const { t } = useLocale();
   const groupRows = [
     { label: 'Keyset Name', value: groupName },
     { label: 'Threshold', value: thresholdLabel },
@@ -1580,11 +1587,11 @@ export function OnboardCompletePanel({
       <section className="igloo-onboard-password-section">
         <header>
           <h3>Profile Password <HelpCircle size={13} aria-hidden="true" /></h3>
-          <p>This password encrypts your profile on this device. You'll need it each time you unlock it.</p>
+          <p>{t('profile.passwordDesc')}</p>
         </header>
         <div className="igloo-create-profile-passwords">
           <label>
-            <span>Password</span>
+            <span>{t('profile.password')}</span>
             <input
               aria-label="Password"
               data-testid={CRITICAL_E2E_TEST_IDS.onboardSavePassword}
@@ -1595,7 +1602,7 @@ export function OnboardCompletePanel({
             />
           </label>
           <label>
-            <span>Confirm Password</span>
+            <span>{t('profile.confirm')}</span>
             <input
               aria-label="Confirm Password"
               data-testid={CRITICAL_E2E_TEST_IDS.onboardSaveConfirm}

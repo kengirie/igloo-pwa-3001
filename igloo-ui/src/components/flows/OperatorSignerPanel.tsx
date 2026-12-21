@@ -3,6 +3,7 @@ import { ChevronDown, Copy } from 'lucide-react';
 
 import type { DashboardKeyModel, EventLogRowModel, SignerDashboardViewModel } from '../../models/view-models';
 import { CRITICAL_E2E_TEST_IDS as TID } from '../../lib/e2e-test-ids';
+import { useLocale } from '../../lib/i18n';
 import { Button } from '../ui/button';
 import { ContentCard } from '../ui/content-card';
 import { HelpHint } from '../ui/help-hint';
@@ -36,8 +37,8 @@ type Props = {
 export function OperatorSignerPanel({
   view,
   introMessage,
-  emptyTitle = 'No onboarding profile',
-  emptyDescription = 'Complete onboarding to configure this signer.',
+  emptyTitle,
+  emptyDescription,
   emptyAction,
   runtimeControlLabel,
   statusBanner,
@@ -55,9 +56,10 @@ export function OperatorSignerPanel({
   passphrase,
   onPassphraseChange,
 }: Props) {
+  const { t } = useLocale();
   if (!view) {
     return (
-      <ContentCard title={emptyTitle} description={emptyDescription}>
+      <ContentCard title={emptyTitle ?? t('signer.emptyTitle')} description={emptyDescription ?? t('signer.emptyDesc')}>
         <div className="border border-blue-800/30 rounded-lg p-6">{emptyAction}</div>
       </ContentCard>
     );
@@ -73,7 +75,7 @@ export function OperatorSignerPanel({
   const peersOnline = view.peerRows.filter(
     (peer) => peer.state === 'online' || peer.state === 'idle'
   ).length;
-  const peersReady = view.peerRows.filter((peer) => peer.statusLabel === 'sign-ready').length;
+  const peersReady = view.peerRows.filter((peer) => peer.state === 'online').length;
 
   return (
     <div className="space-y-6">
@@ -84,17 +86,17 @@ export function OperatorSignerPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center">
-            <h2 className="text-lg text-blue-300">Manage your signer runtime</h2>
+            <h2 className="text-lg text-blue-300">{t('signer.title')}</h2>
             <HelpHint
               className="ml-2"
-              ariaLabel="About the signer runtime"
+              ariaLabel={t('signer.helpAria')}
               iconSize={18}
-              content="Inspect runtime health, peer state, pending operations, and recent diagnostics from one operator surface."
+              content={t('signer.help')}
             />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-500">
             <span className="rounded-full border border-blue-900/30 bg-blue-950/30 px-2.5 py-1 text-blue-200">
-              {view.profileName || 'Unnamed signer'}
+              {view.profileName || t('signer.unnamed')}
             </span>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
               {view.readinessLabel}
@@ -115,14 +117,14 @@ export function OperatorSignerPanel({
               type="password"
               value={passphrase ?? ''}
               onChange={(event) => onPassphraseChange(event.target.value)}
-              placeholder="Device passphrase"
-              aria-label="Device passphrase"
+              placeholder={t('signer.passphrasePlaceholder')}
+              aria-label={t('signer.passphraseAria')}
               autoComplete="current-password"
             />
           ) : null}
           {onRefreshPeers ? (
             <Button variant="secondary" size="sm" onClick={onRefreshPeers} disabled={refreshPeersDisabled}>
-              Refresh Peers
+              {t('signer.refreshPeers')}
             </Button>
           ) : null}
           <Button
@@ -136,13 +138,29 @@ export function OperatorSignerPanel({
         </div>
       </div>
 
+      <div
+        role="status"
+        className={
+          view.pendingApprovalRows && view.pendingApprovalRows.length > 0
+            ? 'rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-100'
+            : 'rounded-xl border border-blue-800/30 bg-slate-950/60 px-4 py-3 text-sm text-slate-200'
+        }
+      >
+        {view.pendingApprovalRows && view.pendingApprovalRows.length > 0
+          ? t('signer.guideApproval')
+          : view.running
+            ? t('signer.guideRunning')
+            : t('signer.guideStopped')}
+        {onPassphraseChange ? <div className="mt-1 text-xs text-slate-400">{t('signer.passphraseHelp')}</div> : null}
+      </div>
+
       {statusBanner ? statusBanner : null}
 
       <div className="rounded-xl border border-blue-800/30 bg-slate-950/60 p-4 shadow-[0_18px_50px_rgba(2,6,23,0.22)]">
         <div className="flex flex-col gap-1.5">
           {view.groupKey ? (
             <KeyRow
-              label="Group Public Key"
+              label={t('signer.groupKey')}
               keyModel={view.groupKey}
               copied={copiedField === 'group'}
               onCopy={onCopyGroupKey}
@@ -150,11 +168,11 @@ export function OperatorSignerPanel({
               formatTestId={TID.dashboardGroupKeyFormat}
             />
           ) : (
-            <KeyField label="Group Public Key" value={view.publicKeyLabel} copied={copiedField === 'group'} onCopy={onCopyGroupKey} />
+            <KeyField label={t('signer.groupKey')} value={view.publicKeyLabel} copied={copiedField === 'group'} onCopy={onCopyGroupKey} />
           )}
           {view.shareKey ? (
             <KeyRow
-              label="Share Public Key"
+              label={t('signer.shareKey')}
               keyModel={view.shareKey}
               copied={copiedField === 'share'}
               onCopy={onCopyShareKey}
@@ -162,26 +180,26 @@ export function OperatorSignerPanel({
               formatTestId={TID.dashboardShareKeyFormat}
             />
           ) : (
-            <KeyField label="Share Public Key" value={view.shareLabel} copied={copiedField === 'share'} onCopy={onCopyShareKey} />
+            <KeyField label={t('signer.shareKey')} value={view.shareLabel} copied={copiedField === 'share'} onCopy={onCopyShareKey} />
           )}
         </div>
         <div className="mt-3 flex items-center gap-2 text-sm text-slate-400">
-          <span className="text-xs uppercase tracking-[0.18em] text-slate-500">Relays</span>
+          <span className="text-xs uppercase tracking-[0.18em] text-slate-500">{t('signer.relays')}</span>
           <span>{view.relaySummary}</span>
         </div>
       </div>
 
       <ContentCard
-        title="Peers"
-        description="Signer-owned peer liveness, readiness, and policy state."
+        title={t('peers.title')}
+        description={t('peers.desc')}
         action={
           peerTotal > 0 ? (
             <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em]">
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
-                {peersOnline}/{peerTotal} online
+                {t('peers.online', { online: peersOnline, total: peerTotal })}
               </span>
               <span className="rounded-full border border-blue-900/30 bg-blue-950/30 px-2.5 py-1 text-blue-200">
-                {peersReady} ready
+                {t('peers.ready', { count: peersReady })}
               </span>
             </div>
           ) : null
@@ -206,51 +224,58 @@ export function OperatorSignerPanel({
                   </div>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <Metric label="Incoming" value={peer.incomingAvailable ?? 'n/a'} />
-                  <Metric label="Outgoing" value={peer.outgoingAvailable ?? 'n/a'} />
-                  <Metric label="Spent" value={peer.outgoingSpent ?? 'n/a'} />
+                  <Metric label={t('peers.incoming')} value={peer.incomingAvailable ?? 'n/a'} />
+                  <Metric label={t('peers.outgoing')} value={peer.outgoingAvailable ?? 'n/a'} />
+                  <Metric label={t('peers.spent')} value={peer.outgoingSpent ?? 'n/a'} />
                 </div>
               </div>
             ))}
           </div>
         ) : (
           <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-            No peers are currently tracked.
+            {t('peers.none')}
           </div>
         )}
       </ContentCard>
 
       <ContentCard
-        title="Pending Approvals"
-        description="Signing and encryption requests awaiting your approval."
+        title={t('approvals.title')}
+        description={t('approvals.desc')}
       >
         <div data-testid={TID.dashboardPendingApprovals}>
           {view.pendingApprovalRows && view.pendingApprovalRows.length > 0 ? (
             <div className="space-y-3">
               {view.pendingApprovalRows.map((approval) => (
-                <div key={approval.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-900/20 bg-gray-950/30 p-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">
+                <div key={approval.id} className="flex flex-col gap-3 rounded-lg border border-amber-500/20 bg-gray-950/30 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">
                       {approval.methodLabel}
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-sm font-medium text-blue-200">{approval.peerLabel}</div>
-                      <div className="text-xs text-gray-400">{approval.detailLabel}</div>
+                      {approval.kindLabel ? (
+                        <div className="text-xs text-amber-200">{approval.kindLabel}</div>
+                      ) : null}
+                      <div className="mt-1 text-xs text-gray-400">{t('approvals.content')}</div>
+                      <blockquote className="mt-0.5 whitespace-pre-wrap break-words rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-base leading-relaxed text-slate-100">
+                        {approval.contentLabel ?? t('approvals.noContent')}
+                      </blockquote>
+                      <div className="mt-1 break-all text-xs text-gray-500">{approval.detailLabel}</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-gray-400">{approval.expiresLabel}</span>
                     {onRejectSignRequest ? (
                       <Button
                         variant="destructive"
                         onClick={() => onRejectSignRequest(approval.id)}
                       >
-                        Reject
+                        {t('approvals.reject')}
                       </Button>
                     ) : null}
                     {onApproveSignRequest ? (
                       <Button onClick={() => onApproveSignRequest(approval.id)}>
-                        Approve
+                        {t('approvals.approve')}
                       </Button>
                     ) : null}
                   </div>
@@ -259,13 +284,13 @@ export function OperatorSignerPanel({
             </div>
           ) : (
             <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-              No pending approvals.
+              {t('approvals.none')}
             </div>
           )}
         </div>
       </ContentCard>
 
-      <ContentCard title="Pending Operations" description="In-flight sign, ECDH, ping, and onboard operations still tracked by the device.">
+      <ContentCard title={t('ops.title')} description={t('ops.desc')}>
         {view.pendingOperationRows.length > 0 ? (
           <div className="space-y-3">
             {view.pendingOperationRows.map((operation) => (
@@ -278,24 +303,24 @@ export function OperatorSignerPanel({
                   <div className="text-xs text-gray-400">{operation.thresholdLabel}</div>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <Metric label="Started" value={operation.startedLabel} />
-                  <Metric label="Timeout" value={operation.timeoutLabel} />
-                  <Metric label="Responses" value={operation.responseLabel} />
+                  <Metric label={t('ops.started')} value={operation.startedLabel} />
+                  <Metric label={t('ops.timeout')} value={operation.timeoutLabel} />
+                  <Metric label={t('ops.responses')} value={operation.responseLabel} />
                 </div>
               </div>
             ))}
           </div>
         ) : (
           <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-            No operations are currently pending.
+            {t('ops.none')}
           </div>
         )}
       </ContentCard>
 
-      <ContentCard title="Diagnostics" description="Recent structured runtime and control-plane events.">
+      <ContentCard title={t('diag.title')} description={t('diag.desc')}>
         {view.eventRows.length === 0 ? (
           <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-            No diagnostics captured yet.
+            {t('diag.none')}
           </div>
         ) : (
           <EventRows rows={view.eventRows} onClear={onClearLogs} />
@@ -332,6 +357,7 @@ function Metric({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function EventRows({ rows, onClear }: { rows: EventLogRowModel[]; onClear?: () => void }) {
+  const { t } = useLocale();
   const [activeFilter, setActiveFilter] = React.useState<string | null>(null);
 
   // Distinct domain tags present in the current rows drive the filter chips.
@@ -356,7 +382,7 @@ function EventRows({ rows, onClear }: { rows: EventLogRowModel[]; onClear?: () =
       <div className="flex flex-wrap items-center justify-between gap-2">
         {domains.length > 1 ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <FilterChip label="All" active={effectiveFilter === null} onClick={() => setActiveFilter(null)} />
+            <FilterChip label={t('diag.all')} active={effectiveFilter === null} onClick={() => setActiveFilter(null)} />
             {domains.map((domain) => (
               <FilterChip
                 key={domain}
@@ -371,7 +397,7 @@ function EventRows({ rows, onClear }: { rows: EventLogRowModel[]; onClear?: () =
         )}
         {onClear ? (
           <Button type="button" size="sm" variant="secondary" onClick={onClear}>
-            Clear Log
+            {t('diag.clear')}
           </Button>
         ) : null}
       </div>
@@ -401,6 +427,7 @@ function KeyField({
   copied: boolean;
   onCopy?: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="space-y-1.5">
       <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
@@ -417,13 +444,13 @@ function KeyField({
             size="icon"
             onClick={onCopy}
             className="shrink-0 bg-blue-800/30 text-blue-400 hover:bg-blue-800/50 hover:text-blue-300"
-            title={`Copy ${label}`}
+            title={t('signer.copyAs', { label, format: 'npub' })}
           >
             <Copy className="h-5 w-5" />
           </Button>
         ) : null}
       </div>
-      {copied ? <div className="text-xs text-blue-300">{label} copied</div> : null}
+      {copied ? <div className="text-xs text-blue-300">{t('signer.copied')}</div> : null}
     </div>
   );
 }
@@ -446,6 +473,7 @@ function KeyRow({
   copyTestId: string;
   formatTestId: string;
 }) {
+  const { t } = useLocale();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const menuContainerRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -463,15 +491,15 @@ function KeyRow({
 
   return (
     <div className="flex flex-wrap items-center gap-3 py-1">
-      <span className="w-[130px] shrink-0 text-[11px] uppercase tracking-[0.08em] text-slate-500">{label}</span>
-      <span className="font-mono text-sm text-slate-300">{keyModel.display}</span>
+      <span className="w-full shrink-0 sm:w-[130px] text-[11px] uppercase tracking-[0.08em] text-slate-500">{label}</span>
+      <span className="min-w-0 break-all font-mono text-sm text-slate-300">{keyModel.display}</span>
       <div ref={menuContainerRef} className="relative flex items-center overflow-visible rounded-lg border border-blue-800/30 bg-slate-950/60">
         <button
           type="button"
           data-testid={copyTestId}
           onClick={() => onCopy?.('npub')}
           className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-blue-300 hover:text-blue-200"
-          title={`Copy ${label} as npub`}
+          title={t('signer.copyAs', { label, format: 'npub' })}
         >
           <Copy className="h-3 w-3" />
           npub
@@ -481,7 +509,7 @@ function KeyRow({
           data-testid={formatTestId}
           onClick={() => setMenuOpen((open) => !open)}
           className="border-l border-blue-800/30 px-2 py-1 text-slate-500 hover:text-slate-300"
-          title={`Copy ${label} in another format`}
+          title={t('signer.copyFormat', { label })}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
         >
@@ -498,7 +526,7 @@ function KeyRow({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-blue-200 hover:bg-blue-900/30"
             >
-              Copy npub
+              {t('signer.copy')} npub
             </button>
             <button
               type="button"
@@ -509,12 +537,12 @@ function KeyRow({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-blue-200 hover:bg-blue-900/30"
             >
-              Copy hex
+              {t('signer.copy')} hex
             </button>
           </div>
         ) : null}
       </div>
-      {copied ? <span className="text-xs text-blue-300">copied</span> : null}
+      {copied ? <span className="text-xs text-blue-300">{t('signer.copied')}</span> : null}
     </div>
   );
 }

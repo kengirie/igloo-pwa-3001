@@ -32,3 +32,88 @@
   background-color: rgba(96, 165, 250, 0.1);
   color: #60a5fa;
 }
+
+/* Mobile fixes: the upstream layout uses fixed 30rem panels and non-wrapping
+   rows, which overflow / overlap on phones. Keep everything within the
+   viewport and let rows wrap. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.igloo-welcome-entry-panel,
+.igloo-welcome-returning-stack,
+.igloo-welcome-profile-list,
+.igloo-welcome-profile-row {
+  width: min(30rem, calc(100vw - 2rem));
+  max-width: 100%;
+}
+
+.igloo-welcome-entry-panel {
+  height: auto;
+  min-height: 15.5rem;
+}
+
+.igloo-welcome-entry-secondary {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.igloo-welcome-entry-secondary button {
+  height: auto;
+  min-height: 1.875rem;
+  white-space: normal;
+}
+
+.igloo-welcome-profile-row {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+  height: auto;
+  min-height: 6.5rem;
+}
+
+.igloo-welcome-profile-copy {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+.igloo-welcome-profile-meta {
+  flex-wrap: wrap;
+}
+
+.igloo-dashboard-nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.igloo-onboard-scan-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+img,
+textarea,
+input {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .igloo-welcome-entry {
+    gap: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .igloo-welcome-entry-panel-body,
+  .igloo-welcome-entry-primary,
+  .igloo-welcome-entry-secondary {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .igloo-dashboard-nav-link {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+}

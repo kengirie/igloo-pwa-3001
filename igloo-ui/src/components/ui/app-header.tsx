@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
+import { LanguageToggle, useLocale } from '../../lib/i18n';
 
 type AppHeaderProps = {
   mode: 'welcome' | 'task' | 'profile' | 'dashboard';
@@ -28,12 +29,18 @@ export function AppHeader({
   profileName,
   actions,
 }: AppHeaderProps) {
-  const rightContent = renderShellRightContent({ mode, links, taskLabel, profileName, actions });
+  const { t } = useLocale();
+  const localizedLinks = links.map((link) =>
+    link.label === 'Website' ? { ...link, label: t('header.website') }
+    : link.label === 'Docs' ? { ...link, label: t('header.docs') }
+    : link,
+  );
+  const rightContent = renderShellRightContent({ mode, links: localizedLinks, taskLabel, profileName, actions });
 
   return (
     <header className={cn('flex w-full justify-center px-5 py-5 sm:px-10 lg:px-20', className)}>
       <div
-        className="flex w-full max-w-[1000px] items-center justify-between rounded-xl border border-igloo-border bg-igloo-panel px-5 py-3.5"
+        className="flex w-full max-w-[1000px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-igloo-border bg-igloo-panel px-4 py-3.5 sm:px-5"
       >
         <div className="flex items-center gap-3.5">
           {logoSrc && <img src={logoSrc} alt={logoAlt} className="h-9 w-9 object-contain sm:h-10 sm:w-10" />}
@@ -44,11 +51,14 @@ export function AppHeader({
               Igloo
             </h1>
             <p className="text-xs leading-4 tracking-[0.01em] text-igloo-subtle">
-              Threshold Signing for Nostr
+              {t('header.subtitle')}
             </p>
           </div>
         </div>
-        {rightContent && <div className="flex items-center gap-5">{rightContent}</div>}
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+          {rightContent}
+          <LanguageToggle />
+        </div>
       </div>
     </header>
   );

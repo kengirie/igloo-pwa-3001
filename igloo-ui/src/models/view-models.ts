@@ -64,6 +64,10 @@ export type PendingApprovalRowModel = {
   peerLabel: string;
   detailLabel: string;
   expiresLabel: string;
+  // Optional prominent rendering of what is being signed: the event content
+  // (when known) and its kind, shown large so the approver reads it first.
+  contentLabel?: string;
+  kindLabel?: string;
 };
 
 export type PeerReadinessRowModel = {

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { BookOpen, Feather, Github, Globe, Info, Lock, MoreVertical } from 'lucide-react';
 
 import { CRITICAL_E2E_TEST_IDS, type CriticalE2ETestId } from '../../lib/e2e-test-ids';
+import { useLocale } from '../../lib/i18n';
 import type { StoredProfileCardModel } from '../../models/view-models';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
@@ -27,13 +28,14 @@ export function WelcomeEntryHero({
   resumeDevices?: WelcomeResumableDeviceModel[];
   onResumeDevice?: (deviceId: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <section className="igloo-welcome-entry" aria-labelledby="igloo-welcome-entry-title">
       <div className="igloo-welcome-entry-brand">
         {logoSrc ? <img src={logoSrc} alt={logoAlt} className="igloo-welcome-entry-logo" /> : null}
         <div className="igloo-welcome-entry-copy">
           <h2 id="igloo-welcome-entry-title">Igloo Web</h2>
-          <p>Split your Nostr key. Sign from anywhere.</p>
+          <p>{t('welcome.tagline')}</p>
         </div>
       </div>
 
@@ -41,24 +43,24 @@ export function WelcomeEntryHero({
         <div className="igloo-welcome-entry-panel-body">
           <div className="igloo-welcome-entry-panel-heading">
             <div className="igloo-welcome-entry-title-row">
-              <h3>Generate New Keyset</h3>
+              <h3>{t('welcome.generateTitle')}</h3>
               <Info size={14} aria-hidden="true" />
             </div>
           </div>
-          <p>Generate a new threshold keyset and set up its first device profile.</p>
+          <p>{t('welcome.generateDesc')}</p>
         </div>
         <div className="igloo-welcome-entry-primary">
           <Button type="button" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryGenerate} onClick={onNewKeyset}>
-            Generate Keyset
+            {t('welcome.generate')}
           </Button>
         </div>
         <div className="igloo-welcome-entry-secondary">
-          <span>or</span>
+          <span>{t('welcome.or')}</span>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryImport} onClick={onImportProfile}>
-            Import Existing Device
+            {t('welcome.import')}
           </Button>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryOnboard} onClick={onOnboard}>
-            Onboard New Device
+            {t('welcome.onboard')}
           </Button>
         </div>
       </div>
@@ -100,6 +102,7 @@ function WelcomeResumeDeviceList({
   devices: WelcomeResumableDeviceModel[];
   onResume: (deviceId: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="igloo-welcome-profile-list" data-testid={CRITICAL_E2E_TEST_IDS.welcomeResumeDevices}>
       {devices.map((device) => (
@@ -124,7 +127,7 @@ function WelcomeResumeDeviceList({
               data-testid={CRITICAL_E2E_TEST_IDS.welcomeResumeDeviceButton}
               onClick={() => onResume(device.id)}
             >
-              Resume
+              {t('welcome.resume')}
             </Button>
           </div>
         </div>
@@ -192,6 +195,7 @@ export function WelcomeReturningHero({
   resumeDevices?: WelcomeResumableDeviceModel[];
   onResumeDevice?: (deviceId: string) => void;
 }) {
+  const { t } = useLocale();
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   return (
     <section className="igloo-welcome-entry" aria-labelledby="igloo-welcome-returning-title">
@@ -199,7 +203,7 @@ export function WelcomeReturningHero({
         {logoSrc ? <img src={logoSrc} alt={logoAlt} className="igloo-welcome-entry-logo" /> : null}
         <div className="igloo-welcome-entry-copy">
           <h2 id="igloo-welcome-returning-title">Igloo Web</h2>
-          <p>Welcome back.</p>
+          <p>{t('welcome.back')}</p>
         </div>
       </div>
 
@@ -227,13 +231,13 @@ export function WelcomeReturningHero({
               </div>
               <div className="igloo-welcome-profile-actions">
                 <Button type="button" data-testid={CRITICAL_E2E_TEST_IDS.welcomeProfileUnlock} onClick={() => onUnlock(profile.id)}>
-                  Unlock
+                  {t('welcome.unlock')}
                 </Button>
                 <div className="igloo-welcome-profile-menu">
                   <Button
                     type="button"
                     variant="secondary"
-                    aria-label="More actions"
+                    aria-label={t('welcome.moreActions')}
                     aria-haspopup="menu"
                     aria-expanded={openMenuId === profile.id}
                     data-testid={CRITICAL_E2E_TEST_IDS.welcomeProfileMenuTrigger}
@@ -252,7 +256,7 @@ export function WelcomeReturningHero({
                           onRotate(profile.id);
                         }}
                       >
-                        Rotate
+                        {t('welcome.rotate')}
                       </button>
                       <button
                         type="button"
@@ -264,7 +268,7 @@ export function WelcomeReturningHero({
                           onRecover?.(profile.id);
                         }}
                       >
-                        Recover
+                        {t('welcome.recover')}
                       </button>
                       <div className="igloo-welcome-profile-dropdown-divider" aria-hidden="true" />
                       <button
@@ -277,7 +281,7 @@ export function WelcomeReturningHero({
                           onDelete(profile.id);
                         }}
                       >
-                        Delete
+                        {t('welcome.delete')}
                       </button>
                     </div>
                   ) : null}
@@ -292,15 +296,15 @@ export function WelcomeReturningHero({
         ) : null}
 
         <div className="igloo-welcome-entry-secondary">
-          <span>or</span>
+          <span>{t('welcome.or')}</span>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryGenerate} onClick={onNewKeyset}>
-            Generate Keyset
+            {t('welcome.generate')}
           </Button>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryImport} onClick={onImportProfile}>
-            Import Existing Device
+            {t('welcome.import')}
           </Button>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryOnboard} onClick={onOnboard}>
-            Onboard New Device
+            {t('welcome.onboard')}
           </Button>
         </div>
       </div>
@@ -329,6 +333,7 @@ export function WelcomeUnlockModal({
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   if (!profile) return null;
 
   const profileSummary = `${profile.label} · ${profile.thresholdLabel} · ${profile.memberLabel}`;
@@ -341,17 +346,17 @@ export function WelcomeUnlockModal({
             <Lock size={20} />
           </div>
           <div>
-            <h2>Unlock Profile</h2>
+            <h2>{t('welcome.unlockTitle')}</h2>
             <p>{profileSummary}</p>
           </div>
         </div>
 
         <p className="igloo-welcome-unlock-description">
-          Enter your profile password to decrypt and load the signing share.
+          {t('welcome.unlockDesc')}
         </p>
 
         <label className="igloo-welcome-unlock-field">
-          <span>Profile Password</span>
+          <span>{t('welcome.profilePassword')}</span>
           <PasswordField
             value={password}
             onChange={(event) => onPasswordChange(event.target.value)}
@@ -364,7 +369,7 @@ export function WelcomeUnlockModal({
 
         <div className="igloo-welcome-unlock-actions">
           <Button type="submit" data-testid={CRITICAL_E2E_TEST_IDS.welcomeUnlockSubmit} disabled={submitting}>
-            Unlock
+            {t('welcome.unlock')}
           </Button>
         </div>
       </form>
@@ -383,6 +388,7 @@ export function WelcomeDeleteModal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   if (!profile) return null;
 
   const profileSummary = `${profile.label} · ${profile.thresholdLabel} · ${profile.memberLabel}`;
@@ -391,21 +397,20 @@ export function WelcomeDeleteModal({
     <Modal open={open} onClose={onClose} className="igloo-welcome-delete-modal">
       <div className="igloo-welcome-unlock-form">
         <div className="igloo-welcome-unlock-heading">
-          <h2>Delete Profile</h2>
+          <h2>{t('welcome.deleteTitle')}</h2>
           <p>{profileSummary}</p>
         </div>
 
         <p className="igloo-welcome-delete-warning">
-          This permanently removes this profile and its encrypted share from this device. You can
-          only restore it from a backup, and this cannot be undone.
+          {t('welcome.deleteWarning')}
         </p>
 
         <div className="igloo-welcome-unlock-actions igloo-welcome-delete-actions">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {t('welcome.cancel')}
           </Button>
           <Button type="button" className="igloo-welcome-delete-confirm" onClick={onConfirm}>
-            Delete Profile
+            {t('welcome.deleteConfirm')}
           </Button>
         </div>
       </div>
