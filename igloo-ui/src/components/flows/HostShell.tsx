@@ -47,7 +47,7 @@ export function WelcomeEntryHero({
               <Info size={14} aria-hidden="true" />
             </div>
           </div>
-          <p>{t('welcome.generateDesc')}</p>
+          {t('welcome.generateDesc') ? <p>{t('welcome.generateDesc')}</p> : null}
         </div>
         <div className="igloo-welcome-entry-primary">
           <Button type="button" data-testid={CRITICAL_E2E_TEST_IDS.welcomeEntryGenerate} onClick={onNewKeyset}>
@@ -351,9 +351,9 @@ export function WelcomeUnlockModal({
           </div>
         </div>
 
-        <p className="igloo-welcome-unlock-description">
-          {t('welcome.unlockDesc')}
-        </p>
+        {t('welcome.unlockDesc') ? (
+          <p className="igloo-welcome-unlock-description">{t('welcome.unlockDesc')}</p>
+        ) : null}
 
         <label className="igloo-welcome-unlock-field">
           <span>{t('welcome.profilePassword')}</span>
@@ -448,7 +448,7 @@ export function HostEntryTile({
         <div className="igloo-entry-copy">
           <span className="igloo-entry-kicker">{kicker}</span>
           <h3>{title}</h3>
-          <p>{description}</p>
+          {description ? <p>{description}</p> : null}
         </div>
       </div>
       <Button
@@ -491,6 +491,7 @@ export function StepProgress({
   steps: string[];
   active: number;
 }) {
+  const { t } = useLocale();
   const indicatorSteps = steps.map((step, index) => ({
     id: `${index}-${step}`,
     label: step,
@@ -500,7 +501,7 @@ export function StepProgress({
     <StepIndicator
       steps={indicatorSteps}
       currentStepId={currentStepId}
-      ariaLabel="Flow progress"
+      ariaLabel={t('host.progress')}
     />
   );
 }
@@ -511,8 +512,8 @@ export function StoredProfilesLandingCard({
   onSelect,
   onLoad,
   onDelete,
-  description = 'Profiles remain available while logged out. Only label and short id are shown here.',
-  emptyMessage = 'No stored profiles are saved on this device yet.',
+  description,
+  emptyMessage,
   renderProfileDetail,
   loadDisabled = false,
   deleteDisabled = false,
@@ -528,11 +529,12 @@ export function StoredProfilesLandingCard({
   loadDisabled?: boolean;
   deleteDisabled?: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Stored Profiles</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{t('host.storedTitle')}</CardTitle>
+        {description ?? t('host.storedDesc') ? <CardDescription>{description ?? t('host.storedDesc')}</CardDescription> : null}
       </CardHeader>
       <CardContent className="igloo-stack">
         {profiles.length ? (
@@ -543,7 +545,7 @@ export function StoredProfilesLandingCard({
             const summary = (
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <strong>{profile.label || 'Unnamed device'}</strong>
+                  <strong>{profile.label || t('common.unnamed')}</strong>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                     <span>{profile.shortId}</span>
                     {profile.thresholdLabel ? <span>{profile.thresholdLabel}</span> : null}
@@ -590,7 +592,7 @@ export function StoredProfilesLandingCard({
                       onClick={() => onLoad(profile.id)}
                       disabled={loadDisabled}
                     >
-                      {profile.primaryActionLabel ?? 'Load Profile'}
+                      {profile.primaryActionLabel ?? t('host.load')}
                     </Button>
                     {onDelete ? (
                       <Button
@@ -600,7 +602,7 @@ export function StoredProfilesLandingCard({
                         onClick={() => onDelete(profile.id)}
                         disabled={deleteDisabled}
                       >
-                        {profile.destructiveActionLabel ?? 'Delete'}
+                        {profile.destructiveActionLabel ?? t('welcome.delete')}
                       </Button>
                     ) : null}
                   </div>
@@ -611,7 +613,7 @@ export function StoredProfilesLandingCard({
           })
         ) : (
           <div className="igloo-flow-card border-dashed border-slate-700/60 bg-slate-900/30 text-sm text-slate-300">
-            {emptyMessage}
+            {emptyMessage ?? t('host.storedEmpty')}
           </div>
         )}
       </CardContent>

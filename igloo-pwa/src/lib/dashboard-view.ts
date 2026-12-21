@@ -1,6 +1,6 @@
 import { nip19 } from 'nostr-tools';
 
-import type { DashboardKeyModel } from 'igloo-ui';
+import type { DashboardKeyModel, Translate } from 'igloo-ui';
 
 // Pure helpers backing the signer dashboard's merged identity card. Kept out of
 // App.tsx so they can be unit-tested in isolation (no React/store dependency).
@@ -21,12 +21,12 @@ export function toDashboardKey(hex: string): DashboardKeyModel | undefined {
   }
 }
 
-// Derive the "Share #<idx>" member label from a share package json blob. Returns
-// undefined for malformed json or a missing/non-numeric idx.
-export function deriveMemberLabel(sharePackageJson: string): string | undefined {
+// Derive the member label from a share package json blob. Returns undefined
+// for malformed json or a missing/non-numeric idx.
+export function deriveMemberLabel(t: Translate, sharePackageJson: string): string | undefined {
   try {
     const share = JSON.parse(sharePackageJson) as { idx?: unknown };
-    if (typeof share.idx === 'number') return `Share #${share.idx}`;
+    if (typeof share.idx === 'number') return t('export.summaryShare', { idx: share.idx });
   } catch {
     // ignore malformed share package json
   }
@@ -56,19 +56,19 @@ type ExportSummaryProfile = {
   relays: string[];
 };
 
-// Build the export-modal summary line: "Share #1 · Keyset: … · N relays · M peers".
+// Build the export-modal summary line.
 // Tolerant of malformed package json (the parse helpers degrade to undefined).
 // The member label comes from the public `member_idx`; the raw share package
 // json (which carries the secret seckey) is no longer held on the profile.
-export function deriveExportSummary(profile: ExportSummaryProfile | null): string {
+export function deriveExportSummary(t: Translate, profile: ExportSummaryProfile | null): string {
   if (!profile) return '';
-  const member = Number.isFinite(profile.member_idx) ? `Share #${profile.member_idx}` : undefined;
+  const member = Number.isFinite(profile.member_idx) ? t('export.summaryShare', { idx: profile.member_idx }) : undefined;
   const { keysetName, memberCount } = deriveGroupSummary(profile.group_package_json);
   const parts = [
     member,
-    keysetName ? `Keyset: ${keysetName}` : undefined,
-    `${profile.relays.length} ${profile.relays.length === 1 ? 'relay' : 'relays'}`,
-    typeof memberCount === 'number' ? `${memberCount} peers` : undefined,
+    keysetName || undefined,
+    t('export.summaryRelays', { count: profile.relays.length }),
+    typeof memberCount === 'number' ? t('export.summaryPeers', { count: memberCount }) : undefined,
   ].filter(Boolean);
   return parts.join(' · ');
 }

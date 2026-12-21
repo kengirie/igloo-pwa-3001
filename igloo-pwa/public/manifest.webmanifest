@@ -1,11 +1,11 @@
 {
-  "name": "Igloo PWA",
+  "name": "Igloo 共同署名",
   "short_name": "Igloo",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#020617",
-  "description": "Installable browser workspace for FROSTR V2.",
+  "description": "鍵を分けて共同署名。",
   "icons": [
     {
       "src": "./icon.svg",

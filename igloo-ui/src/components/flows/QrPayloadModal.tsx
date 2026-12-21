@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { SensitiveTextarea } from '../ui/sensitive-textarea';
+import { useLocale } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -37,6 +38,7 @@ function QrLike({ value }: { value: string }) {
 }
 
 export function QrPayloadModal({ open, onClose, title, payload, label }: Props) {
+  const { t } = useLocale();
   return (
     <Dialog open={open} onClose={onClose} title={title} className="max-w-xl">
       <div className="igloo-stack">
@@ -47,7 +49,7 @@ export function QrPayloadModal({ open, onClose, title, payload, label }: Props) 
         <SensitiveTextarea value={payload} />
         <div className="igloo-button-row">
           <Button type="button" size="sm" variant="secondary" onClick={onClose}>
-            Close
+            {t('common.close')}
           </Button>
         </div>
       </div>

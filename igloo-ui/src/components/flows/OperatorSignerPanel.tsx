@@ -79,9 +79,11 @@ export function OperatorSignerPanel({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-cyan-900/40 bg-cyan-950/20 px-4 py-3 text-sm text-cyan-100 shadow-[inset_0_1px_0_rgba(103,232,249,0.08)]">
-        {introMessage}
-      </div>
+      {introMessage ? (
+        <div className="rounded-xl border border-cyan-900/40 bg-cyan-950/20 px-4 py-3 text-sm text-cyan-100 shadow-[inset_0_1px_0_rgba(103,232,249,0.08)]">
+          {introMessage}
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -151,7 +153,7 @@ export function OperatorSignerPanel({
           : view.running
             ? t('signer.guideRunning')
             : t('signer.guideStopped')}
-        {onPassphraseChange ? <div className="mt-1 text-xs text-slate-400">{t('signer.passphraseHelp')}</div> : null}
+        {onPassphraseChange && t('signer.passphraseHelp') ? <div className="mt-1 text-xs text-slate-400">{t('signer.passphraseHelp')}</div> : null}
       </div>
 
       {statusBanner ? statusBanner : null}
@@ -224,9 +226,9 @@ export function OperatorSignerPanel({
                   </div>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <Metric label={t('peers.incoming')} value={peer.incomingAvailable ?? 'n/a'} />
-                  <Metric label={t('peers.outgoing')} value={peer.outgoingAvailable ?? 'n/a'} />
-                  <Metric label={t('peers.spent')} value={peer.outgoingSpent ?? 'n/a'} />
+                  <Metric label={t('peers.incoming')} value={peer.incomingAvailable ?? '—'} />
+                  <Metric label={t('peers.outgoing')} value={peer.outgoingAvailable ?? '—'} />
+                  <Metric label={t('peers.spent')} value={peer.outgoingSpent ?? '—'} />
                 </div>
               </div>
             ))}
@@ -526,7 +528,7 @@ function KeyRow({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-blue-200 hover:bg-blue-900/30"
             >
-              {t('signer.copy')} npub
+              npub
             </button>
             <button
               type="button"
@@ -537,7 +539,7 @@ function KeyRow({
               }}
               className="block w-full px-3 py-1.5 text-left text-xs text-blue-200 hover:bg-blue-900/30"
             >
-              {t('signer.copy')} hex
+              hex
             </button>
           </div>
         ) : null}

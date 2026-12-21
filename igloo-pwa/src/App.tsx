@@ -111,8 +111,7 @@ function rawErrorMessage(error: unknown): string | null {
   return null;
 }
 
-// Map known English/runtime errors to plain guidance, keeping the original
-// message in parentheses so it can still be reported verbatim.
+// Map runtime errors to short plain guidance. The raw message is not shown.
 function formatUiError(error: unknown, t: Translate) {
   const raw = rawErrorMessage(error);
   if (!raw) return t('error.unexpected');
@@ -129,8 +128,7 @@ function formatUiError(error: unknown, t: Translate) {
   } else if (lower.includes('incorrect password') || lower.includes('wrong password') || lower.includes('decrypt')) {
     friendly = t('error.incorrectPassword');
   }
-  if (!friendly || friendly === raw) return raw;
-  return `${friendly} ${t('error.original', { message: raw })}`;
+  return friendly ?? t('error.unexpected');
 }
 
 type OperatorSettingsDraft = {
@@ -282,16 +280,16 @@ function derivePendingOperations(t: Translate, runtimeStatus: unknown) {
   const summary = (runtimeStatus ?? null) as PwaRuntimeStatus | null;
   return (summary?.pending_operations ?? []).map((operation) => ({
     id: operation.request_id,
-    operationLabel: operation.op_type,
+    operationLabel: operation.op_type === 'sign' ? t('method.sign') : operation.op_type === 'ecdh' ? t('method.ecdh') : operation.op_type === 'ping' ? t('method.ping') : operation.op_type === 'onboard' ? t('method.onboard') : t('ops.unknown'),
     thresholdLabel: t('ops.threshold', { threshold: operation.threshold }),
-    startedLabel: formatRuntimeTimestamp(operation.started_at),
-    timeoutLabel: formatRuntimeTimestamp(operation.timeout_at),
+    startedLabel: formatRuntimeTimestamp(t, operation.started_at),
+    timeoutLabel: formatRuntimeTimestamp(t, operation.timeout_at),
     responseLabel: t('ops.responseCount', { count: Array.isArray(operation.collected_responses) ? operation.collected_responses.length : 0 }),
   }));
 }
 
-function formatRuntimeTimestamp(value: number | null) {
-  if (typeof value !== 'number') return 'n/a';
+function formatRuntimeTimestamp(t: Translate, value: number | null) {
+  if (typeof value !== 'number') return t('common.none');
   const normalized = value > 10_000_000_000 ? value : value * 1000;
   return new Date(normalized).toLocaleString();
 }
@@ -305,8 +303,6 @@ function deriveRuntimeSummaryLabel(t: Translate, runtimeSnapshot: ReturnType<typ
   return t('status.running');
 }
 
-// Summary line for the export modal, e.g.
-// "Share #1 · Keyset: My Signing Key · 2 relays · 3 peers".
 function deriveSignerDashboardView(
   t: Translate,
   profile: ReturnType<typeof useStore>['profiles'][number] | null,
@@ -346,7 +342,7 @@ function deriveSignerDashboardView(
               : undefined,
       contentLabel: approval.content || undefined,
       detailLabel: approval.hashes_hex.map((hash) => t('approvals.hash', { hash })).join(' · '),
-      expiresLabel: t('approvals.received', { time: formatRuntimeTimestamp(approval.received_at) }),
+      expiresLabel: t('approvals.received', { time: formatRuntimeTimestamp(t, approval.received_at) }),
     })),
     peerRows: derivePwaPeers(t, peerPermissionStates, runtimeSnapshot?.runtime_status).map((peer) => ({
       id: peer.pubkey,
@@ -354,7 +350,7 @@ function deriveSignerDashboardView(
       pubkey: peer.pubkey,
       state: peer.state,
       statusLabel: peer.statusLabel ?? peer.state,
-      lastSeenLabel: peer.lastSeen ? t('peers.lastSeen', { time: formatRuntimeTimestamp(peer.lastSeen) }) : undefined,
+      lastSeenLabel: peer.lastSeen ? t('peers.lastSeen', { time: formatRuntimeTimestamp(t, peer.lastSeen) }) : undefined,
       incomingAvailable: peer.incomingAvailable,
       outgoingAvailable: peer.outgoingAvailable,
       outgoingSpent: peer.outgoingSpent,
@@ -405,7 +401,7 @@ function deriveHeaderTaskLabel(t: Translate, activeView: ReturnType<typeof useSt
   return t('header.task.workspace');
 }
 
-function deriveWelcomeReturningProfile(profile: ReturnType<typeof useStore>['profiles'][number]) {
+function deriveWelcomeReturningProfile(t: Translate, profile: ReturnType<typeof useStore>['profiles'][number]) {
   const groupPackage = parseJsonObject(profile.group_package_json);
   const threshold = typeof groupPackage?.threshold === 'number' ? groupPackage.threshold : 2;
   const memberCount = Array.isArray(groupPackage?.members) ? groupPackage.members.length : 3;
@@ -415,7 +411,7 @@ function deriveWelcomeReturningProfile(profile: ReturnType<typeof useStore>['pro
 
   return {
     id: profile.id,
-    label: profile.label || 'My Signing Key',
+    label: profile.label || t('common.defaultKeyName'),
     thresholdLabel: `${threshold}/${memberCount}`,
     memberLabel: `#${Number.isFinite(memberIdx) ? memberIdx : 0}`,
     publicKeyLabel: formatWelcomeKey(profile.share_public_key || profile.id),
@@ -492,9 +488,9 @@ export function RecoverPrivateKeyView({
   const exportValue = encrypt ? encryptedKey : recovered.nsec;
   const exportsDisabled = encrypt && !encryptedKey;
   const passwordError = encrypt && confirmPassword.length > 0 && !passwordsMatch
-    ? 'Passwords do not match.'
+    ? t('export.mismatch')
     : null;
-  const fieldLabel = encrypt ? 'Encrypted Key (ncryptsec)' : 'Recovered NSEC';
+  const fieldLabel = encrypt ? t('recover.encryptedKey') : t('recover.recoveredKey');
   const displayValue = exportValue ?? recovered.nsec;
   const masked = `${displayValue.slice(0, 10)}${'•'.repeat(32)}`;
 
@@ -522,16 +518,16 @@ export function RecoverPrivateKeyView({
         <StepProgress steps={recoverFlowSteps(t)} active={1} />
         <PageBackLink label={t('flow.backWelcome')} onBack={onClear} />
         <PublicTaskTitle
-          title="Recover Private Key"
-          description="Your private key has been recovered. Please handle it with care!"
+          title={t('recover.title')}
+          description={t('recover.desc')}
         />
         <section className="igloo-flow-root igloo-stack">
           <section className="igloo-task-banner">
-            <span className="igloo-task-kicker">Security Warning</span>
+            <span className="igloo-task-kicker">{t('recover.warningKicker')}</span>
             <ul>
-              <li>Your private key will auto-clear in 60 seconds.</li>
-              <li>Do not screenshot or share this key.</li>
-              <li>Copy to a secure password manager.</li>
+              <li>{t('recover.warn1')}</li>
+              <li>{t('recover.warn2')}</li>
+              <li>{t('recover.warn3')}</li>
             </ul>
           </section>
 
@@ -544,10 +540,10 @@ export function RecoverPrivateKeyView({
 
           <div className="igloo-button-row">
             <Button type="button" size="sm" onClick={copyKey} disabled={exportsDisabled}>
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? t('common.copied') : t('common.copy')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={saveKey} disabled={exportsDisabled}>
-              Save
+              {t('common.save')}
             </Button>
             <Button
               type="button"
@@ -556,31 +552,30 @@ export function RecoverPrivateKeyView({
               onClick={() => setQrOpen(true)}
               disabled={exportsDisabled}
             >
-              QR code
+              {t('common.qr')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => setRevealed((value) => !value)}>
-              {revealed ? 'Hide' : 'Reveal'}
+              {revealed ? t('common.hide') : t('common.show')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={onClear}>
-              Clear
+              {t('common.clear')}
             </Button>
           </div>
 
           <label className="igloo-recover-encrypt-toggle">
             <input type="checkbox" checked={encrypt} onChange={(event) => setEncrypt(event.target.checked)} />
             <span>
-              <strong>Encrypt Key</strong>
-              <small>Protect the exported key with a password before saving or sharing.</small>
+              <strong>{t('recover.encrypt')}</strong>
             </span>
           </label>
           {encrypt ? (
             <div className="igloo-stack">
               <label>
-                Password
+                {t('profile.password')}
                 <PasswordField value={password} onChange={(event) => setPassword(event.target.value)} />
               </label>
               <label>
-                Confirm Password
+                {t('profile.confirm')}
                 <PasswordField
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
@@ -596,9 +591,9 @@ export function RecoverPrivateKeyView({
       <QrPayloadModal
         open={qrOpen}
         onClose={() => setQrOpen(false)}
-        title={encrypt ? 'Encrypted Key (ncryptsec)' : 'Recovered NSEC'}
+        title={encrypt ? t('recover.encryptedKey') : t('recover.recoveredKey')}
         payload={exportValue ?? ''}
-        label={encrypt ? 'Scan to import the encrypted key' : 'Scan to import the recovered private key'}
+        label={encrypt ? t('recover.qrLabelEncrypted') : t('recover.qrLabelRecovered')}
       />
     </>
   );
@@ -672,7 +667,7 @@ function AppShell() {
         .exportEncryptedPackage(selectedProfile.id, exportModalFormat, exportPassword)
         .then((value) => setExportResult(value))
         .catch((error: unknown) =>
-          setExportError(error instanceof Error ? error.message : 'Export failed.'),
+          setExportError(t('error.exportFailed')),
         )
         .finally(() => setExportBusy(false));
     },
@@ -681,11 +676,11 @@ function AppShell() {
 
   const welcomeUnlockProfile = React.useMemo<WelcomeReturningProfileModel | null>(() => {
     const profile = store.profiles.find((entry) => entry.id === welcomeUnlockProfileId);
-    return profile ? deriveWelcomeReturningProfile(profile) : null;
+    return profile ? deriveWelcomeReturningProfile(t, profile) : null;
   }, [store.profiles, welcomeUnlockProfileId]);
   const welcomeDeleteProfile = React.useMemo<WelcomeReturningProfileModel | null>(() => {
     const profile = store.profiles.find((entry) => entry.id === welcomeDeleteProfileId);
-    return profile ? deriveWelcomeReturningProfile(profile) : null;
+    return profile ? deriveWelcomeReturningProfile(t, profile) : null;
   }, [store.profiles, welcomeDeleteProfileId]);
   // Other stored device partitions (from earlier browser sessions / closed
   // tabs) that hold profiles, excluding this tab's own instance. Computed once
@@ -819,7 +814,7 @@ function AppShell() {
 
   function renderRuntimeWarning() {
     if (!store.runtimeWarning) return null;
-    return <Alert tone="warning">{store.runtimeWarning}</Alert>;
+    return <Alert tone="warning">{t('error.runtimeWarning')}</Alert>;
   }
 
   // Each browser tab is its own isolated signer instance (its state is
@@ -845,7 +840,7 @@ function AppShell() {
       <WelcomeReturningHero
         logoSrc="icon.svg"
         layout={deriveWelcomeReturningLayout(store.profiles.length)}
-        profiles={store.profiles.map(deriveWelcomeReturningProfile)}
+        profiles={store.profiles.map((profile) => deriveWelcomeReturningProfile(t, profile))}
         onUnlock={openWelcomeUnlock}
         onRotate={(profileId) => {
           store.selectProfile(profileId);
@@ -886,7 +881,7 @@ function AppShell() {
             />
           ) : null}
           {store.profiles.length > 0 ? (
-            <div className="igloo-button-row igloo-button-row-tight" role="group" aria-label="Keyset action mode">
+            <div className="igloo-button-row igloo-button-row-tight" role="group" aria-label={t('flow.createKeyset')}>
               <Button
                 type="button"
                 size="sm"
@@ -912,7 +907,7 @@ function AppShell() {
               sourceProfileId={store.drafts.rotationForm.sourceProfileId}
               availableProfiles={store.profiles.map((profile) => ({
                 id: profile.id,
-                label: `${profile.label || 'Unnamed device'} (${shortProfileId(profile.id)})`,
+                label: `${profile.label || t('common.unnamed')} (${shortProfileId(profile.id)})`,
               }))}
               rotationSources={store.drafts.rotationForm.sources.map((source, index) => ({
                 packageText: source.packageText,
@@ -1135,7 +1130,7 @@ function AppShell() {
             <div className="igloo-onboard-form">
               <WarningCard
                 title={t('flow.importFailed')}
-                message={store.pendingLoadError ?? 'We couldn’t import this profile backup.'}
+                message={store.pendingLoadError ? formatUiError(store.pendingLoadError, t) : t('error.importFailed')}
               />
               <div className="igloo-onboard-action-row">
                 <Button type="button" onClick={() => store.clearLoadError()}>
@@ -1223,7 +1218,7 @@ function AppShell() {
             <OnboardHandshakePanel
               title={t('flow.onboardDevice')}
               packageText={store.drafts.onboardConnectForm.packageText}
-              keysetName="My Signing Key"
+              keysetName={t('common.defaultKeyName')}
               thresholdLabel="2/3"
               activeStep="negotiate"
               onCancel={() => store.setActiveView('onboard-connect')}
@@ -1246,7 +1241,7 @@ function AppShell() {
           />
           <section className="igloo-flow-root">
             <OnboardFailedPanel
-              keysetName="My Signing Key"
+              keysetName={t('common.defaultKeyName')}
               thresholdLabel="2/3"
               activeStep="negotiate"
               onRetry={() => {
@@ -1300,14 +1295,14 @@ function AppShell() {
     if (!selectedProfile) return null;
     return (
       <HostFlowShell
-        title="Rotate Key"
-        description="Connect with a rotated onboarding package and prepare to replace the active device share."
+        title={t('rotate.title')}
+        description={t('rotate.desc')}
         onBack={goToDashboard}
-        backTooltip="Back to dashboard"
+        backTooltip={t('rotate.back')}
       >
         <section className="igloo-flow-root igloo-stack">
           <ProfileConfirmationCard
-            title="Current Device"
+            title={t('rotate.current')}
             profileName={selectedProfile.label}
             sharePublicKey={selectedProfile.share_public_key}
             groupPublicKey={selectedProfile.group_public_key}
@@ -1315,22 +1310,21 @@ function AppShell() {
           />
           <Card>
             <CardHeader>
-              <CardTitle>Connect Rotated bfonboard</CardTitle>
-              <CardDescription>Use a rotated onboarding package to replace this device while keeping the same keyset identity.</CardDescription>
-            </CardHeader>
+              <CardTitle>{t('rotate.connectTitle')}</CardTitle>
+                          </CardHeader>
             <CardContent className="igloo-stack">
               <label>
-                bfonboard
+                {t('rotate.package')}
                 <Textarea
                   className="min-h-[112px]"
                   data-testid={CRITICAL_E2E_TEST_IDS.rotationPackageInput}
                   value={store.drafts.rotateConnectForm.packageText}
                   onChange={(event) => store.updateRotateConnectForm('packageText', event.target.value)}
-                  placeholder="Paste bfonboard1..."
+                  placeholder={t('rotate.packagePlaceholder')}
                 />
               </label>
               <label>
-                Package Password
+                {t('rotate.packagePassword')}
                 <input
                   type="password"
                   {...passwordManagerOptOutProps}
@@ -1346,7 +1340,7 @@ function AppShell() {
                   data-testid={CRITICAL_E2E_TEST_IDS.rotationConnectSubmit}
                   onClick={() => void run(() => store.connectRotationPackage())}
                 >
-                  Connect Rotation Package
+                  {t('rotate.connect')}
                 </Button>
               </div>
             </CardContent>
@@ -1360,30 +1354,30 @@ function AppShell() {
     if (!store.pendingRotationConnection || !selectedProfile) return null;
     return (
       <HostFlowShell
-        title="Confirm Rotated Device"
-        description="Review the replacement device details before replacing the active local profile."
+        title={t('rotate.confirmTitle')}
+        description={t('rotate.confirmDesc')}
         onBack={() => store.setActiveView('rotate-connect')}
-        backTooltip="Back to connect"
+        backTooltip={t('rotate.backConnect')}
       >
         <section className="igloo-flow-root igloo-stack">
           <ProfileConfirmationCard
-            title="Replacement Preview"
+            title={t('rotate.replacement')}
             profileName={selectedProfile.label}
             sharePublicKey={store.pendingRotationConnection.preview.share_public_key}
             groupPublicKey={store.pendingRotationConnection.preview.group_public_key}
             relays={store.pendingRotationConnection.preview.relays}
           />
           <section className="igloo-task-banner">
-            <span className="igloo-task-kicker">Same keyset, fresh device share</span>
-            <p>This replacement keeps the same group public key and replaces this device with a new share and profile id.</p>
+            <span className="igloo-task-kicker">{t('rotate.kicker')}</span>
+            <p>{t('rotate.note')}</p>
           </section>
           <label>
-            Current Device Passphrase
+            {t('rotate.currentPassword')}
             <input
               type="password"
               value={store.unlockPassphrase}
               onChange={(event) => store.setUnlockPassphrase(event.target.value)}
-              placeholder="Enter the passphrase for the active device"
+              placeholder={t('rotate.currentPasswordPlaceholder')}
             />
           </label>
           <div className="igloo-button-row">
@@ -1393,7 +1387,7 @@ function AppShell() {
               data-testid={CRITICAL_E2E_TEST_IDS.rotationConfirmSubmit}
               onClick={() => void run(() => store.finalizeRotationUpdate())}
             >
-              Replace Active Device
+              {t('rotate.replace')}
             </Button>
           </div>
         </section>
@@ -1420,8 +1414,8 @@ function AppShell() {
           <StepProgress steps={recoverFlowSteps(t)} active={0} />
           <PageBackLink label={t('flow.backWelcome')} onBack={goToLanding} />
           <PublicTaskTitle
-            title="Collect Shares"
-            description="Collect enough existing source packages to recover this key. Once the threshold is met, you can reveal and export the recovered private key."
+            title={t('recover.collectTitle')}
+            description={t('recover.collectDesc')}
           />
           <section className="igloo-flow-root">
             <RecoverCollectSharesPanel
@@ -1535,13 +1529,8 @@ function AppShell() {
                 onPeerPolicyOverrideChange={(pubkey, direction, method, value) =>
                   void run(() => store.updatePeerPolicy(pubkey, direction, method, value === 'allow'))
                 }
-                peerClearAllLabel="Remove Overrides"
-                peerDescription="Live outbound and inbound peer policy state for the active browser signer."
-                peerEmptyText={
-                  store.runtimeSnapshot?.active
-                    ? 'No peer policy state is currently available from the active runtime.'
-                    : 'Start the signer to inspect and edit live peer policy state.'
-                }
+                peerClearAllLabel={t('perm.clearOverrides')}
+                peerEmptyText={store.runtimeSnapshot?.active ? t('perm.noneNow') : t('perm.startFirst')}
               />
             </div>
           ) : null}
@@ -1606,14 +1595,13 @@ function AppShell() {
                 }
                 saveDisabled={!selectedProfile || !store.runtimeSnapshot?.active}
                 message={
-                  store.runtimeSnapshot?.active ? null : 'Start the signer to apply settings live.'
+                  store.runtimeSnapshot?.active ? null : t('settings.startToApply')
                 }
                 sections={[
                   {
-                    title: 'Replace Share',
-                    description:
-                      "Import a bfonboard package to replace only this device's local share while keeping the same group public key and profile.",
-                    actionLabel: 'Replace Share',
+                    title: t('settingsSection.replaceTitle'),
+                    description: t('settingsSection.replaceDesc'),
+                    actionLabel: t('settingsSection.replaceAction'),
                     testId: CRITICAL_E2E_TEST_IDS.maintenanceRotateShare,
                     variant: 'secondary',
                     disabled: !selectedProfile,
@@ -1623,27 +1611,27 @@ function AppShell() {
                       }),
                   },
                   {
-                    title: 'Export Profile',
-                    description: 'Encrypted backup of your share and configuration.',
-                    actionLabel: 'Export Profile',
+                    title: t('settingsSection.exportProfileTitle'),
+                    description: t('settingsSection.exportProfileDesc'),
+                    actionLabel: t('settingsSection.exportProfileAction'),
                     testId: CRITICAL_E2E_TEST_IDS.settingsCopyProfile,
                     variant: 'secondary',
                     disabled: !selectedProfile,
                     onAction: () => openExportModal('bfprofile'),
                   },
                   {
-                    title: 'Export Share',
-                    description: 'Password-protected bfshare package.',
-                    actionLabel: 'Export Share',
+                    title: t('settingsSection.exportShareTitle'),
+                    description: t('settingsSection.exportShareDesc'),
+                    actionLabel: t('settingsSection.exportShareAction'),
                     testId: CRITICAL_E2E_TEST_IDS.settingsCopyShare,
                     variant: 'secondary',
                     disabled: !selectedProfile,
                     onAction: () => openExportModal('bfshare'),
                   },
                   {
-                    title: 'Logout',
-                    description: 'Return to the profile list to open another profile.',
-                    actionLabel: 'Logout',
+                    title: t('settingsSection.logoutTitle'),
+                    description: t('settingsSection.logoutDesc'),
+                    actionLabel: t('settingsSection.logoutAction'),
                     testId: CRITICAL_E2E_TEST_IDS.settingsLogout,
                     variant: 'outline',
                     disabled: !selectedProfile,
@@ -1652,8 +1640,8 @@ function AppShell() {
                 ]}
                 extraSections={
                   <ContentCard
-                    title="Browser Settings"
-                    description="PWA-specific preferences for persistence, routing, and install prompting."
+                    title={t('browser.title')}
+                    description={t('browser.desc') || undefined}
                   >
                     <div className="igloo-settings-grid">
                       <label className="igloo-toggle-row">
@@ -1663,8 +1651,7 @@ function AppShell() {
                           onChange={(event) => store.updateSettings('remember_browser_state', event.target.checked)}
                         />
                         <span>
-                          <strong>Remember browser state</strong>
-                          <small>Persist profiles, drafts, and the last active workspace in this browser.</small>
+                          <strong>{t('browser.remember')}</strong>
                         </span>
                       </label>
                       <label className="igloo-toggle-row">
@@ -1675,8 +1662,7 @@ function AppShell() {
                           onChange={(event) => store.updateSettings('auto_open_signer', event.target.checked)}
                         />
                         <span>
-                          <strong>Open signer after import</strong>
-                          <small>Jump straight into the signer workspace after a successful setup action.</small>
+                          <strong>{t('browser.autoOpen')}</strong>
                         </span>
                       </label>
                       <label className="igloo-toggle-row">
@@ -1686,8 +1672,7 @@ function AppShell() {
                           onChange={(event) => store.updateSettings('prefer_install_prompt', event.target.checked)}
                         />
                         <span>
-                          <strong>Prefer install prompt</strong>
-                          <small>Keep the PWA install affordance visible when the browser makes it available.</small>
+                          <strong>{t('browser.install')}</strong>
                         </span>
                       </label>
                     </div>
@@ -1738,13 +1723,9 @@ function AppShell() {
       <ExportPackageModal
         open={Boolean(exportModalFormat)}
         onClose={closeExportModal}
-        title={exportModalFormat === 'bfshare' ? 'Export Share' : 'Export Profile'}
-        description={
-          exportModalFormat === 'bfshare'
-            ? "Create a password-protected bfshare package. You'll need this password to restore on another device."
-            : "Create an encrypted backup of your share and configuration. You'll need this password to restore on another device."
-        }
-        summary={deriveExportSummary(selectedProfile)}
+        title={exportModalFormat === 'bfshare' ? t('export.shareTitle') : t('export.profileTitle')}
+        description={exportModalFormat === 'bfshare' ? t('export.shareDesc') : t('export.profileDesc')}
+        summary={deriveExportSummary(t, selectedProfile)}
         result={exportResult}
         busy={exportBusy}
         error={exportError}
@@ -1762,10 +1743,10 @@ function AppShell() {
       <ConfirmDialog
         open={Boolean(pendingSettingsNav)}
         variant="warning"
-        title="Discard unsaved changes?"
-        message="You have unsaved changes in Settings. Close without saving?"
-        confirmLabel="Discard"
-        cancelLabel="Keep editing"
+        title={t('discard.title')}
+        message={t('discard.message')}
+        confirmLabel={t('discard.confirm')}
+        cancelLabel={t('discard.cancel')}
         onConfirm={() => {
           setOperatorSettingsDraft(buildOperatorSettingsDraft(selectedProfile));
           if (pendingSettingsNav) store.setDashboardTab(pendingSettingsNav);

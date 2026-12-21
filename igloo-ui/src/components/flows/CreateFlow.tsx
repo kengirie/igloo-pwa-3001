@@ -101,11 +101,12 @@ export function CreateFlowTaskBanner({
 }
 
 function CreateActionRow({ onBack, children }: { onBack?: () => void; children: React.ReactNode }) {
+  const { t } = useLocale();
   if (!onBack) return <>{children}</>;
   return (
     <div className="igloo-create-action-row">
       <Button type="button" variant="secondary" className="igloo-create-back-action" data-testid={CRITICAL_E2E_TEST_IDS.createBack} onClick={onBack}>
-        Go Back
+        {t('common.back')}
       </Button>
       {children}
     </div>
@@ -132,9 +133,10 @@ export function CreateFlowGenerateCard({
   onGenerate: () => void;
   onBack?: () => void;
 }) {
+  const { t } = useLocale();
   const thresholdValue = Number.parseInt(threshold, 10) || 2;
   const countValue = Number.parseInt(count, 10) || 3;
-  const thresholdSummary = `Any ${thresholdValue} of ${countValue} shares can sign - min threshold is 2, min shares is 3`;
+  const thresholdSummary = t('create.thresholdSummary', { threshold: thresholdValue, count: countValue });
 
   const adjustNumber = (field: 'threshold' | 'count', direction: -1 | 1) => {
     const currentValue = field === 'threshold' ? thresholdValue : countValue;
@@ -145,22 +147,21 @@ export function CreateFlowGenerateCard({
   return (
     <div className="igloo-create-keyset-form">
       <label className="igloo-create-field">
-        <span>Keyset Name</span>
+        <span>{t('create.name')}</span>
         <div className="igloo-create-input-shell">
           <Pencil size={16} aria-hidden="true" />
           <input
-            aria-label="Group Name"
+            aria-label={t('create.name')}
             value={groupName}
             onChange={(event) => onChangeForm('groupName', event.target.value)}
-            placeholder="e.g. My Signing Key, Work Key..."
+            placeholder={t('create.namePlaceholder')}
           />
         </div>
-        <small>A friendly name for this keyset's group profile. Visible to all peers in the keyset.</small>
       </label>
 
       <div className="igloo-create-threshold-row">
         <CreateCounterControl
-          label="Threshold"
+          label={t('create.threshold')}
           value={threshold}
           onDecrease={() => adjustNumber('threshold', -1)}
           onIncrease={() => adjustNumber('threshold', 1)}
@@ -168,7 +169,7 @@ export function CreateFlowGenerateCard({
         />
         <span className="igloo-create-threshold-divider">/</span>
         <CreateCounterControl
-          label="Total Shares"
+          label={t('create.total')}
           value={count}
           onDecrease={() => adjustNumber('count', -1)}
           onIncrease={() => adjustNumber('count', 1)}
@@ -180,26 +181,26 @@ export function CreateFlowGenerateCard({
 
       <label className="igloo-create-field">
         <span className="igloo-create-label-with-help">
-          Existing Private Key (optional)
+          {t('create.existingKey')}
           <HelpCircle size={14} aria-hidden="true" />
         </span>
         <div className="igloo-create-private-row">
           <div className="igloo-create-input-shell">
             <input
-              aria-label="Existing Private Key (optional)"
+              aria-label={t('create.existingKey')}
               value={privateKey}
               onChange={(event) => onChangeForm('privateKey', event.target.value)}
-              placeholder="Paste an nsec1... key or leave blank"
+              placeholder={t('create.existingKeyPlaceholder')}
             />
             <EyeOff size={16} aria-hidden="true" />
           </div>
         </div>
-        <small>Provide an existing key, otherwise a new one will be generated for you in the next step.</small>
+        <small>{t('create.existingKeyHelp')}</small>
       </label>
 
       <CreateActionRow onBack={onBack}>
         <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.createGenerateNext} onClick={onGenerate}>
-          Next Step
+          {t('common.next')}
         </Button>
       </CreateActionRow>
     </div>
@@ -219,6 +220,7 @@ function CreateCounterControl({
   onIncrease: () => void;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <label className="igloo-create-field">
       <span className="igloo-create-label-with-help">
@@ -226,7 +228,7 @@ function CreateCounterControl({
         <HelpCircle size={14} aria-hidden="true" />
       </span>
       <div className="igloo-create-counter">
-        <button type="button" aria-label={`Decrease ${label}`} onClick={onDecrease}>
+        <button type="button" aria-label={t('create.decrease', { label })} onClick={onDecrease}>
           -
         </button>
         <input
@@ -236,7 +238,7 @@ function CreateCounterControl({
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-        <button type="button" aria-label={`Increase ${label}`} onClick={onIncrease}>
+        <button type="button" aria-label={t('create.increase', { label })} onClick={onIncrease}>
           +
         </button>
       </div>
@@ -253,9 +255,9 @@ export function RotateKeysetPanel({
   onAddRotationSource,
   onRemoveRotationSource,
   onRotate,
-  title = 'Rotate Keyset',
-  description = 'Select the source profile and add recovery shares for the existing keyset.',
-  actionLabel = 'Rotate Keyset',
+  title,
+  description,
+  actionLabel,
 }: {
   sourceProfileId: string;
   availableProfiles: Array<{ id: string; label: string }>;
@@ -269,21 +271,22 @@ export function RotateKeysetPanel({
   description?: string;
   actionLabel?: string;
 }) {
+  const { t } = useLocale();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{title ?? t('rotate.panelTitle')}</CardTitle>
+        {description ?? t('rotate.panelDesc') ? <CardDescription>{description ?? t('rotate.panelDesc')}</CardDescription> : null}
       </CardHeader>
       <CardContent className="igloo-stack">
         <label>
-          Source Profile
+          {t('rotate.sourceProfile')}
           <select
             data-testid={CRITICAL_E2E_TEST_IDS.rotateSourceProfile}
             value={sourceProfileId}
             onChange={(event) => onChangeSourceProfile(event.target.value)}
           >
-            <option value="">Select a local profile</option>
+            <option value="">{t('rotate.selectProfile')}</option>
             {availableProfiles.map((profile) => (
               <option key={profile.id} value={profile.id}>
                 {profile.label}
@@ -295,8 +298,7 @@ export function RotateKeysetPanel({
           {rotationSources.map((source, index) => (
             <div key={`rotation-source-${index}`} className="igloo-generated-card">
               <header>
-                <strong>Recovery Share {index + 1}</strong>
-                <span>Add threshold bfshare packages to reconstruct the current keyset.</span>
+                <strong>{t('rotate.recoveryShare', { idx: index + 1 })}</strong>
               </header>
               <label>
                 bfshare
@@ -304,11 +306,11 @@ export function RotateKeysetPanel({
                   className="min-h-[96px]"
                   value={source.packageText}
                   onChange={(event) => onChangeRotationSource(index, 'packageText', event.target.value)}
-                  placeholder="Paste bfshare1..."
+                  placeholder="bfshare1..."
                 />
               </label>
               <label>
-                Package Password
+                {t('create.packagePassword')}
                 <input
                   type="password"
                   {...passwordManagerOptOutProps}
@@ -318,20 +320,20 @@ export function RotateKeysetPanel({
               </label>
               <div className="igloo-button-row">
                 <Button type="button" size="sm" variant="secondary" onClick={() => onRemoveRotationSource(index)}>
-                  Remove
+                  {t('common.remove')}
                 </Button>
               </div>
             </div>
           ))}
           <div className="igloo-button-row">
             <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.rotateAddSource} onClick={onAddRotationSource}>
-              Add bfshare Source
+              {t('rotate.addSource')}
             </Button>
           </div>
         </div>
         <div className="igloo-button-row">
           <Button type="button" size="sm" data-testid={CRITICAL_E2E_TEST_IDS.rotateSubmit} onClick={onRotate}>
-            {actionLabel}
+            {actionLabel ?? t('rotate.panelAction')}
           </Button>
         </div>
       </CardContent>
@@ -348,6 +350,7 @@ export function CreateFlowSharePicker({
   selectedMemberIdx: number | null;
   onSelect: (memberIdx: number) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="igloo-flow-list">
       {shares.map((share) => (
@@ -357,7 +360,7 @@ export function CreateFlowSharePicker({
         >
           <button type="button" className="igloo-flow-card-select" onClick={() => onSelect(share.member_idx)}>
             <strong>{share.name}</strong>
-            <span>Member {share.member_idx}</span>
+            <span>{t('create.member', { idx: share.member_idx })}</span>
             <small>{share.share_public_key}</small>
           </button>
         </div>
@@ -372,12 +375,12 @@ export function CreateFlowLocalSaveCard({
   actionLabel,
   actionVariant = 'default',
   title = share.name,
-  subtitle = `Member ${share.member_idx}`,
-  labelInputLabel = 'Device label',
+  subtitle,
+  labelInputLabel,
   primarySecretLabel,
   secondarySecretLabel,
-  relayLabel = 'Relay URLs',
-  relayPlaceholder = 'One relay URL per line',
+  relayLabel,
+  relayPlaceholder,
   onLabelChange,
   onPrimarySecretChange,
   onSecondarySecretChange,
@@ -401,15 +404,16 @@ export function CreateFlowLocalSaveCard({
   onRelayUrlsChange: (value: string) => void;
   onAction: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <section className="igloo-panel igloo-stack">
       <div>
         <strong>{title}</strong>
-        <p className="igloo-message-muted">{subtitle}</p>
+        <p className="igloo-message-muted">{subtitle ?? t('create.member', { idx: share.member_idx })}</p>
       </div>
       <div className="igloo-two-up">
         <label>
-          {labelInputLabel}
+          {labelInputLabel ?? t('create.deviceLabel')}
           <input
             value={draft.label}
             onChange={(event) => onLabelChange(event.target.value)}
@@ -437,10 +441,10 @@ export function CreateFlowLocalSaveCard({
         </label>
       ) : null}
       <label>
-        {relayLabel}
+        {relayLabel ?? t('create.relayUrls')}
         <Textarea
           className="min-h-[96px]"
-          placeholder={relayPlaceholder}
+          placeholder={relayPlaceholder ?? t('create.relayPlaceholder')}
           value={draft.relayUrls}
           onChange={(event) => onRelayUrlsChange(event.target.value)}
         />
@@ -464,7 +468,7 @@ export function CreateFlowShareSelection({
   selectedMemberIdx,
   keysetName,
   groupPublicKey,
-  actionLabel = 'Next Step',
+  actionLabel,
   onSelectShare,
   onCopyGroupPublicKey,
   onAction,
@@ -480,14 +484,14 @@ export function CreateFlowShareSelection({
   onAction: () => void;
   onBack?: () => void;
 }) {
+  const { t } = useLocale();
   const selectedShare = shares.find((share) => share.member_idx === selectedMemberIdx) ?? shares[0] ?? null;
 
   return (
     <div className="igloo-create-profile-form">
       <section className="igloo-create-profile-panel">
         <header>
-          <h3>Group Public Key</h3>
-          <p>Copy this key when you need to identify the new keyset outside this device.</p>
+          <h3>{t('create.groupKey')}</h3>
         </header>
         <div className="igloo-create-profile-summary">
           <div>
@@ -496,15 +500,15 @@ export function CreateFlowShareSelection({
           </div>
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.selectShareCopyGroupKey} onClick={onCopyGroupPublicKey}>
             <Copy size={13} aria-hidden="true" />
-            Copy group public key
+            {t('create.copyGroupKey')}
           </Button>
         </div>
       </section>
 
       <section className="igloo-create-profile-panel">
         <header>
-          <h3>Choose Local Share</h3>
-          <p>One share saves locally; the rest become remote onboarding packages.</p>
+          <h3>{t('create.chooseShare')}</h3>
+          <p>{t('create.chooseShareDesc')}</p>
         </header>
         <div className="igloo-create-share-list">
           {shares.map((share) => {
@@ -525,7 +529,7 @@ export function CreateFlowShareSelection({
                   <small>{share.share_public_key}</small>
                 </span>
                 <span className="igloo-create-share-state">
-                  {isSelected ? 'Save to this device' : 'Distribute remotely'}
+                  {isSelected ? t('create.saveHere') : t('create.distribute')}
                 </span>
               </button>
             );
@@ -535,7 +539,7 @@ export function CreateFlowShareSelection({
 
       <CreateActionRow onBack={onBack}>
         <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.selectShareNext} onClick={onAction}>
-          {actionLabel}
+          {actionLabel ?? t('common.next')}
         </Button>
       </CreateActionRow>
     </div>
@@ -557,6 +561,7 @@ function RelayList({
   onPing?: RelayPingFn;
   readOnly?: boolean;
 }) {
+  const { t } = useLocale();
   const [pings, setPings] = React.useState<Record<string, RelayPingState>>({});
   const [draft, setDraft] = React.useState('');
 
@@ -603,7 +608,7 @@ function RelayList({
         return (
           <div className="igloo-create-relay-row" key={relay} data-testid={CRITICAL_E2E_TEST_IDS.relayRow} data-relay-url={relay}>
             <span className="igloo-create-relay-url">{relay}</span>
-            <span className="igloo-create-relay-status" aria-label={`Status: ${status}`}>
+            <span className="igloo-create-relay-status" aria-label={t('create.relayStatus')}>
               {status === 'pinging' ? (
                 <Loader2 size={14} aria-hidden="true" className="igloo-spin" />
               ) : (
@@ -614,7 +619,7 @@ function RelayList({
             <button
               type="button"
               className="igloo-create-relay-icon"
-              aria-label={`Ping ${relay}`}
+              aria-label={t('create.pingRelay')}
               onClick={() => void runPing(relay)}
               disabled={!onPing || status === 'pinging'}
             >
@@ -624,7 +629,7 @@ function RelayList({
               <button
                 type="button"
                 className="igloo-create-relay-icon igloo-create-relay-remove"
-                aria-label={`Remove ${relay}`}
+                aria-label={t('create.removeRelay')}
                 onClick={() => onChange(relays.filter((entry) => entry !== relay))}
               >
                 <X size={14} aria-hidden="true" />
@@ -636,7 +641,7 @@ function RelayList({
       {readOnly ? null : (
         <div className="igloo-create-relay-add">
           <input
-            aria-label="Add relay"
+            aria-label={t('create.addRelay')}
             data-testid={CRITICAL_E2E_TEST_IDS.relayAddInput}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -649,7 +654,7 @@ function RelayList({
             placeholder="wss://relay.example.com"
           />
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.relayAddSubmit} onClick={addRelay}>
-            Add Relay
+            {t('create.addRelay')}
           </Button>
         </div>
       )}
@@ -695,9 +700,9 @@ export function CreateFlowProfileSetup({
     <div className="igloo-create-profile-form">
       <label className="igloo-create-profile-field">
         <span>{t('profile.name')}</span>
-        <small>{t('profile.nameHelp')}</small>
+        {t('profile.nameHelp') ? <small>{t('profile.nameHelp')}</small> : null}
         <input
-          aria-label="Device Profile Name"
+          aria-label={t('profile.name')}
           data-testid={CRITICAL_E2E_TEST_IDS.saveProfileName}
           value={draft.label}
           onChange={(event) => onLabelChange(event.target.value)}
@@ -708,13 +713,13 @@ export function CreateFlowProfileSetup({
       <section className="igloo-create-profile-section">
         <header>
           <h3>{t('profile.passwordTitle')}</h3>
-          <p>{t('profile.passwordDesc')}</p>
+          {t('profile.passwordDesc') ? <p>{t('profile.passwordDesc')}</p> : null}
         </header>
         <div className="igloo-create-profile-passwords">
           <label>
             <span>{t('profile.password')}</span>
             <PasswordField
-              aria-label="Device Password"
+              aria-label={t('profile.password')}
               data-testid={CRITICAL_E2E_TEST_IDS.saveProfilePassword}
               value={draft.primarySecret}
               onChange={(event) => onPrimarySecretChange(event.target.value)}
@@ -723,7 +728,7 @@ export function CreateFlowProfileSetup({
           <label>
             <span>{t('profile.confirm')}</span>
             <PasswordField
-              aria-label="Confirm Password"
+              aria-label={t('profile.confirm')}
               data-testid={CRITICAL_E2E_TEST_IDS.saveProfileConfirm}
               value={draft.secondarySecret ?? ''}
               onChange={(event) => onSecondarySecretChange(event.target.value)}
@@ -760,8 +765,8 @@ export function CreateFlowReviewPanel({
   relays,
   actionLabel,
   onAccept,
-  title = 'Review Device Profile',
-  description = 'Confirm the local profile details before this browser initializes the signer and prepares remote bfonboard packages.',
+  title,
+  description,
 }: {
   profileName: string;
   sharePublicKey: string;
@@ -772,20 +777,21 @@ export function CreateFlowReviewPanel({
   title?: string;
   description?: string;
 }) {
+  const { t } = useLocale();
   const rows = [
-    { label: 'Device Label', value: profileName },
-    { label: 'Share Public Key', value: shortKey(sharePublicKey) },
-    { label: 'Group Public Key', value: shortKey(groupPublicKey) },
-    { label: 'Relays', value: `${relays.length} connected` },
+    { label: t('create.deviceLabelRow'), value: profileName },
+    { label: t('create.shareKey'), value: shortKey(sharePublicKey) },
+    { label: t('create.groupKey'), value: shortKey(groupPublicKey) },
+    { label: t('profile.relays'), value: t('create.relaysConnected', { count: relays.length }) },
   ];
 
   return (
     <div className="igloo-create-review-form">
       <section className="igloo-create-review-panel">
         <header>
-          <span>Device Review</span>
-          <h3>{title}</h3>
-          <p>{description}</p>
+          <span>{t('create.reviewKicker')}</span>
+          <h3>{title ?? t('create.reviewTitle')}</h3>
+          {description ?? t('create.reviewDesc') ? <p>{description ?? t('create.reviewDesc')}</p> : null}
         </header>
         <div className="igloo-create-review-summary">
           {rows.map((row) => (
@@ -804,28 +810,28 @@ export function CreateFlowReviewPanel({
 }
 
 function shortKey(value: string) {
-  if (!value || value === 'n/a') return 'n/a';
+  if (!value || value === 'n/a') return '—';
   if (value.length <= 18) return value;
   return `${value.slice(0, 10)}...${value.slice(-6)}`;
 }
 
-function statusLabel(status: SharedDistributionStatus) {
+function statusLabel(t: (key: 'create.distDraft' | 'create.distPackaged' | 'create.distDelivered' | 'create.distSaved' | 'create.distOnboarded') => string, status: SharedDistributionStatus) {
   switch (status) {
     case 'packaged':
-      return 'Packaged';
+      return t('create.distPackaged');
     case 'delivered':
-      return 'Delivered';
+      return t('create.distDelivered');
     case 'saved':
-      return 'Saved';
+      return t('create.distSaved');
     case 'onboarded':
-      return 'Onboarded';
+      return t('create.distOnboarded');
     default:
-      return 'Draft';
+      return t('create.distDraft');
   }
 }
 
-function packagePreview(result?: SharedDistributionResult) {
-  if (!result?.packageText) return 'Waiting for package password';
+function packagePreview(t: (key: 'create.waitingPassword') => string, result?: SharedDistributionResult) {
+  if (!result?.packageText) return t('create.waitingPassword');
   return `${result.packageText.slice(0, 24)}...`;
 }
 
@@ -840,12 +846,13 @@ function CreatePermissionToggles({
   enabled: SharedDistributionPermission[];
   onTogglePermission?: (memberIdx: number, permission: SharedDistributionPermission, enabled: boolean) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="igloo-create-peer-permission-row">
       <div>
-        <strong>Permissions</strong>
+        <strong>{t('create.permissions')}</strong>
       </div>
-      <div aria-label={`${share.name} permissions`}>
+      <div aria-label={t('create.permissions')}>
         {(['sign', 'ecdh', 'ping', 'onboard'] as const).map((permission) => {
           const isEnabled = enabled.includes(permission);
           return (
@@ -856,7 +863,7 @@ function CreatePermissionToggles({
               aria-pressed={isEnabled}
               onClick={() => onTogglePermission?.(share.member_idx, permission, !isEnabled)}
             >
-              {permission.toUpperCase()}
+              {t(`method.${permission}` as const)}
             </button>
           );
         })}
@@ -880,9 +887,10 @@ export function OnboardingClientCard({
   onStart: () => void;
   onStop: () => void;
 }) {
-  const metaParts = [`${relayCount} ${relayCount === 1 ? 'relay' : 'relays'}`];
+  const { t } = useLocale();
+  const metaParts = [t('create.relayCount', { count: relayCount })];
   if (typeof peerCount === 'number') {
-    metaParts.push(`${peerCount} ${peerCount === 1 ? 'peer' : 'peers'}`);
+    metaParts.push(t('create.peerCount', { count: peerCount }));
   }
   if (signerPubkey) {
     metaParts.push(shortKey(signerPubkey));
@@ -893,20 +901,20 @@ export function OnboardingClientCard({
       <div className="igloo-create-client-info">
         <header>
           <StatusDot state={running ? 'online' : 'offline'} />
-          <strong>Onboarding Client</strong>
-          <span className="igloo-create-client-state">{running ? 'Running' : 'Stopped'}</span>
+          <strong>{t('create.clientTitle')}</strong>
+          <span className="igloo-create-client-state">{running ? t('create.running') : t('create.stopped')}</span>
         </header>
         <p>{metaParts.join(' · ')}</p>
       </div>
       {running ? (
         <Button type="button" size="sm" variant="secondary" onClick={onStop}>
           <Square size={13} aria-hidden="true" />
-          Stop
+          {t('create.stop')}
         </Button>
       ) : (
         <Button type="button" size="sm" onClick={onStart}>
           <Play size={13} aria-hidden="true" />
-          Start
+          {t('create.start')}
         </Button>
       )}
     </section>
@@ -934,6 +942,7 @@ function CreateFlowDistributionCard({
   ) => void;
   onDistribute: (memberIdx: number, kind: SharedDistributionAction) => void;
 }) {
+  const { t } = useLocale();
   const status: SharedDistributionStatus = result?.status ?? 'draft';
   const isDraft = status === 'draft';
   const isPackaged = status === 'packaged';
@@ -966,7 +975,7 @@ function CreateFlowDistributionCard({
         </div>
         <span className={statusClass}>
           {isCompleted || isPackaged ? <Check size={12} aria-hidden="true" /> : null}
-          {statusLabel(status)}
+          {statusLabel(t, status)}
         </span>
       </header>
 
@@ -980,9 +989,9 @@ function CreateFlowDistributionCard({
         <>
           <div className="igloo-create-package-password">
             <label>
-              <span>Package Password</span>
+              <span>{t('create.packagePassword')}</span>
               <input
-                aria-label="Package password"
+                aria-label={t('create.packagePassword')}
                 data-testid={CRITICAL_E2E_TEST_IDS.distributionPackagePassword}
                 type="password"
                 {...passwordManagerOptOutProps}
@@ -991,13 +1000,13 @@ function CreateFlowDistributionCard({
                   onChangeDraft(share.member_idx, 'packagePassword', event.target.value);
                   onChangeDraft(share.member_idx, 'confirmPassword', event.target.value);
                 }}
-                placeholder="Enter password"
+                placeholder={t('create.passwordPlaceholder')}
               />
             </label>
           </div>
           <Button type="button" className="igloo-create-package-action" data-testid={CRITICAL_E2E_TEST_IDS.distributionPrepare} onClick={() => onDistribute(share.member_idx, 'prepare')}>
             <KeyRound size={14} aria-hidden="true" />
-            Create Package
+            {t('create.createPackage')}
           </Button>
         </>
       ) : null}
@@ -1005,29 +1014,29 @@ function CreateFlowDistributionCard({
       {isPackaged ? (
         <>
           <div className="igloo-create-package-preview">
-            <code>{packagePreview(result)}</code>
+            <code>{packagePreview(t, result)}</code>
           </div>
           <div className="igloo-create-distribution-actions">
             <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.distributionCopy} onClick={() => onDistribute(share.member_idx, 'copy')}>
               <Copy size={13} aria-hidden="true" />
-              Copy
+              {t('common.copy')}
             </Button>
             <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.distributionSave} onClick={() => onDistribute(share.member_idx, 'save')}>
-              Save
+              {t('common.save')}
             </Button>
             <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.distributionQr} onClick={() => onDistribute(share.member_idx, 'qr')}>
               <QrCode size={13} aria-hidden="true" />
-              QR code
+              {t('common.qr')}
             </Button>
           </div>
           <div className="igloo-create-distribution-actions">
             <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.distributionCancel} onClick={() => onDistribute(share.member_idx, 'cancel')}>
               <X size={13} aria-hidden="true" />
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="button" size="sm" data-testid={CRITICAL_E2E_TEST_IDS.distributionMark} onClick={() => onDistribute(share.member_idx, 'mark')}>
               <Check size={13} aria-hidden="true" />
-              Mark Delivered
+              {t('create.markDelivered')}
             </Button>
           </div>
         </>
@@ -1037,7 +1046,7 @@ function CreateFlowDistributionCard({
         <div className="igloo-create-distribution-actions">
           <Button type="button" size="sm" variant="secondary" data-testid={CRITICAL_E2E_TEST_IDS.distributionRevert} onClick={() => onDistribute(share.member_idx, 'revert')}>
             <RotateCcw size={13} aria-hidden="true" />
-            Revert
+            {t('create.revert')}
           </Button>
         </div>
       ) : null}
@@ -1055,7 +1064,7 @@ export function CreateFlowDistributionCards({
   onDistribute,
   onFinish,
   onBack,
-  finishLabel = 'Finish Setup',
+  finishLabel,
 }: {
   shares: SharedGeneratedShare[];
   drafts: Record<number, SharedDistributionDraft>;
@@ -1072,6 +1081,7 @@ export function CreateFlowDistributionCards({
   onBack?: () => void;
   finishLabel?: string;
 }) {
+  const { t } = useLocale();
   const orderedShares = [...shares].sort((a, b) => a.member_idx - b.member_idx);
 
   return (
@@ -1098,7 +1108,7 @@ export function CreateFlowDistributionCards({
       })}
       <CreateActionRow onBack={onBack}>
         <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.distributionFinish} onClick={onFinish}>
-          {finishLabel}
+          {finishLabel ?? t('create.finish')}
         </Button>
       </CreateActionRow>
     </div>
@@ -1170,7 +1180,7 @@ export function OnboardPackageEntry({
   onPackageTextChange,
   onPasswordChange,
   onConnect,
-  actionLabel = 'Apply Onboarding Package',
+  actionLabel,
 }: {
   packageText: string;
   password: string;
@@ -1190,7 +1200,7 @@ export function OnboardPackageEntry({
             {t('onboard.package')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
-          <small>{t('onboard.packageHelp')}</small>
+          {t('onboard.packageHelp') ? <small>{t('onboard.packageHelp')}</small> : null}
           <Textarea
             aria-label="bfonboard"
             data-testid={CRITICAL_E2E_TEST_IDS.onboardPackageInput}
@@ -1204,7 +1214,7 @@ export function OnboardPackageEntry({
             <QrCode size={15} aria-hidden="true" />
             {t('onboard.scanQr')}
           </Button>
-          <small>{t('onboard.scanQrHelp')}</small>
+          {t('onboard.scanQrHelp') ? <small>{t('onboard.scanQrHelp')}</small> : null}
         </div>
         {hasPackage ? (
           <p className="igloo-onboard-valid-status">{t('onboard.validFormat')}</p>
@@ -1217,7 +1227,7 @@ export function OnboardPackageEntry({
             {t('onboard.password')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
-          <small>{t('onboard.passwordHelp')}</small>
+          {t('onboard.passwordHelp') ? <small>{t('onboard.passwordHelp')}</small> : null}
           <PasswordField
             aria-label={t('onboard.password')}
             data-testid={CRITICAL_E2E_TEST_IDS.onboardPasswordInput}
@@ -1227,7 +1237,7 @@ export function OnboardPackageEntry({
         </label>
       </section>
       <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.onboardConnectSubmit} onClick={onConnect}>
-        {actionLabel}
+        {actionLabel ?? t('create.applyPackage')}
       </Button>
     </div>
   );
@@ -1239,7 +1249,7 @@ export function ImportProfileEntry({
   onProfileStringChange,
   onPasswordChange,
   onNext,
-  actionLabel = 'Next Step',
+  actionLabel,
 }: {
   profileString: string;
   password: string;
@@ -1257,7 +1267,7 @@ export function ImportProfileEntry({
             {t('import.backup')}
             <HelpCircle size={14} aria-hidden="true" />
           </span>
-          <small>{t('import.backupHelp')}</small>
+          {t('import.backupHelp') ? <small>{t('import.backupHelp')}</small> : null}
           <Textarea
             aria-label={t('import.backup')}
             data-testid={CRITICAL_E2E_TEST_IDS.importProfileInput}
@@ -1283,7 +1293,7 @@ export function ImportProfileEntry({
         </label>
       </section>
       <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.importNext} onClick={onNext}>
-        {actionLabel}
+        {actionLabel ?? t('common.next')}
       </Button>
     </div>
   );
@@ -1292,7 +1302,7 @@ export function ImportProfileEntry({
 export type SharedRecoverSource = { packageText: string; packagePassword: string };
 
 export function RecoverCollectSharesPanel({
-  deviceShareLabel = 'Share #1 (this device)',
+  deviceShareLabel,
   sources,
   threshold,
   collectedCount,
@@ -1300,7 +1310,7 @@ export function RecoverCollectSharesPanel({
   onAddSource,
   onRemoveSource,
   onNext,
-  actionLabel = 'Next Step',
+  actionLabel,
 }: {
   deviceShareLabel?: string;
   sources: SharedRecoverSource[];
@@ -1312,33 +1322,34 @@ export function RecoverCollectSharesPanel({
   onNext: () => void;
   actionLabel?: string;
 }) {
+  const { t } = useLocale();
   const pct = threshold > 0 ? Math.min(100, Math.round((collectedCount / threshold) * 100)) : 0;
   return (
     <div className="igloo-recover-collect">
       <div className="igloo-recover-device-row">
-        <strong>{deviceShareLabel}</strong>
+        <strong>{deviceShareLabel ?? t('recover.deviceShare')}</strong>
         <span className="igloo-recover-validated">
           <Check size={14} aria-hidden="true" />
-          Validated
+          {t('recover.validated')}
         </span>
       </div>
       <div className="igloo-stack">
         {sources.map((source, index) => (
           <div key={`recover-source-${index}`} className="igloo-generated-card">
             <header>
-              <strong>Share #{index + 2}</strong>
+              <strong>{t('recover.shareN', { idx: index + 2 })}</strong>
             </header>
             <label>
-              Source Package
+              {t('recover.sourcePackage')}
               <Textarea
                 className="min-h-[96px]"
                 value={source.packageText}
                 onChange={(event) => onChangeSource(index, 'packageText', event.target.value)}
-                placeholder="Paste bfprofile or bfshare from another device or backup..."
+                placeholder={t('recover.sourcePlaceholder')}
               />
             </label>
             <label>
-              Package Password
+              {t('recover.packagePassword')}
               <PasswordField
                 value={source.packagePassword}
                 onChange={(event) => onChangeSource(index, 'packagePassword', event.target.value)}
@@ -1346,31 +1357,31 @@ export function RecoverCollectSharesPanel({
             </label>
             <div className="igloo-button-row">
               <Button type="button" size="sm" variant="secondary" onClick={() => onRemoveSource(index)}>
-                Remove
+                {t('common.remove')}
               </Button>
             </div>
           </div>
         ))}
         <div className="igloo-button-row">
           <Button type="button" size="sm" variant="secondary" onClick={onAddSource}>
-            Add Source
+            {t('recover.addSource')}
           </Button>
         </div>
       </div>
       <div className="igloo-recover-meter">
         <div className="igloo-recover-meter-head">
-          <span>Shares Collected</span>
-          <span>{collectedCount} of {threshold} required</span>
+          <span>{t('recover.collected')}</span>
+          <span>{t('recover.collectedCount', { count: collectedCount, threshold })}</span>
         </div>
         <div className="igloo-recover-meter-track">
           <div className="igloo-recover-meter-fill" style={{ width: `${pct}%` }} />
         </div>
       </div>
       <p className="igloo-recover-helper">
-        Old devices do not need to be online. Provide enough source packages and passwords to meet the threshold.
+        {t('recover.helper')}
       </p>
       <Button type="button" className="igloo-create-primary-action" onClick={onNext}>
-        {actionLabel}
+        {actionLabel ?? t('common.next')}
       </Button>
     </div>
   );
@@ -1379,11 +1390,11 @@ export function RecoverCollectSharesPanel({
 type OnboardTimelineStep = { key: OnboardTimelineStepKey; label: string; detail?: string };
 export type OnboardTimelineStepKey = 'connect' | 'negotiate' | 'finish';
 
-function buildOnboardSteps(keysetName: string, thresholdLabel: string): OnboardTimelineStep[] {
+function buildOnboardSteps(t: ReturnType<typeof useLocale>['t'], keysetName: string, thresholdLabel: string): OnboardTimelineStep[] {
   return [
-    { key: 'connect', label: 'Connect to Relays', detail: `${keysetName} (${thresholdLabel})` },
-    { key: 'negotiate', label: 'Negotiate with Peer' },
-    { key: 'finish', label: 'Finish Onboarding' },
+    { key: 'connect', label: t('onboard.timelineConnect'), detail: `${keysetName} (${thresholdLabel})` },
+    { key: 'negotiate', label: t('onboard.timelineNegotiate') },
+    { key: 'finish', label: t('onboard.timelineFinish') },
   ];
 }
 
@@ -1432,11 +1443,11 @@ function OnboardTimeline({
 
 export function OnboardHandshakePanel({
   packageText = '',
-  keysetName = 'My Signing Key',
+  keysetName,
   thresholdLabel = '2/3',
   activeStep = 'negotiate',
   onCancel,
-  title = 'Onboard Device',
+  title,
 }: {
   packageText?: string;
   keysetName?: string;
@@ -1445,19 +1456,20 @@ export function OnboardHandshakePanel({
   onCancel?: () => void;
   title?: string;
 }) {
+  const { t } = useLocale();
   const compactPackage = packageText ? packageText.slice(0, 24) : 'bfonboard1...';
   return (
     <div className="igloo-onboard-handshake-flow">
       <header>
-        <h3>{title}</h3>
-        <p>Validating the onboarding package and saving this device's share.</p>
+        <h3>{title ?? t('flow.onboardDevice')}</h3>
+        <p>{t('onboard.handshakeDesc')}</p>
       </header>
-      <OnboardTimeline steps={buildOnboardSteps(keysetName, thresholdLabel)} activeStep={activeStep} />
+      <OnboardTimeline steps={buildOnboardSteps(t, keysetName ?? t('common.defaultKeyName'), thresholdLabel)} activeStep={activeStep} />
       <div className="igloo-onboard-package-summary">
-        Onboarding package: {compactPackage} · Share #0
+        {t('onboard.packageSummary')}: {compactPackage}
       </div>
       <Button type="button" variant="secondary" onClick={onCancel}>
-        Cancel Onboarding
+        {t('onboard.cancel')}
       </Button>
     </div>
   );
@@ -1478,10 +1490,10 @@ export function WarningCard({ title, message }: { title: string; message: React.
 }
 
 export function OnboardFailedPanel({
-  keysetName = 'My Signing Key',
+  keysetName,
   thresholdLabel = '2/3',
   activeStep = 'negotiate',
-  message = 'Check the package, password, and group details, then retry onboarding.',
+  message,
   onRetry,
 }: {
   keysetName?: string;
@@ -1490,16 +1502,17 @@ export function OnboardFailedPanel({
   message?: string;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="igloo-onboard-form">
-      <OnboardTimeline steps={buildOnboardSteps(keysetName, thresholdLabel)} activeStep={activeStep} failed />
-      <WarningCard title="Package Did Not Apply" message={message} />
+      <OnboardTimeline steps={buildOnboardSteps(t, keysetName ?? t('common.defaultKeyName'), thresholdLabel)} activeStep={activeStep} failed />
+      <WarningCard title={t('onboard.failedTitle')} message={message ?? t('flow.onboardFailedDesc')} />
       <div className="igloo-onboard-action-row">
         <Button type="button" onClick={onRetry}>
-          Retry
+          {t('onboard.retry')}
         </Button>
         <Button type="button" variant="secondary" onClick={onRetry}>
-          Back to Onboarding
+          {t('onboard.back')}
         </Button>
       </div>
     </div>
@@ -1508,9 +1521,9 @@ export function OnboardFailedPanel({
 
 export function OnboardCompletePanel({
   preview,
-  groupName = 'My Signing Key',
-  thresholdLabel = '2 of 3',
-  shareLabel = '#0 (Index 0)',
+  groupName,
+  thresholdLabel = '2/3',
+  shareLabel = '#0',
   peerPolicyCount = 3,
   draft,
   onLabelChange,
@@ -1531,13 +1544,13 @@ export function OnboardCompletePanel({
 }) {
   const { t } = useLocale();
   const groupRows = [
-    { label: 'Keyset Name', value: groupName },
-    { label: 'Threshold', value: thresholdLabel },
+    { label: t('onboard.keysetName'), value: groupName ?? t('common.defaultKeyName') },
+    { label: t('onboard.threshold'), value: thresholdLabel },
   ];
   const deviceRows = [
-    { label: 'Share Key', value: shareLabel },
-    { label: 'Relays', value: `${preview.relays.length} connected` },
-    { label: 'Peer Policies', value: `${peerPolicyCount} total` },
+    { label: t('onboard.shareKey'), value: shareLabel },
+    { label: t('profile.relays'), value: t('onboard.relaysConnected', { count: preview.relays.length }) },
+    { label: t('onboard.peerPolicies'), value: t('common.totalCount', { count: peerPolicyCount }) },
   ];
 
   return (
@@ -1547,12 +1560,12 @@ export function OnboardCompletePanel({
           <Check size={22} />
         </span>
         <div>
-          <h3>Onboarding Complete</h3>
-          <p>You've successfully applied the onboarding package. Review your configuration and set or confirm a local password before launching the signer.</p>
+          <h3>{t('onboard.completeTitle')}</h3>
+          <p>{t('onboard.completeDesc')}</p>
         </div>
       </section>
       <section className="igloo-onboard-panel igloo-onboard-summary-card">
-        <span>Group Profile</span>
+        <span>{t('onboard.groupProfile')}</span>
         <div className="igloo-create-review-summary">
           {groupRows.map((row) => (
             <div className="igloo-create-review-row" key={row.label}>
@@ -1563,7 +1576,7 @@ export function OnboardCompletePanel({
         </div>
       </section>
       <section className="igloo-onboard-panel igloo-onboard-summary-card">
-        <span>Device Profile</span>
+        <span>{t('onboard.deviceProfile')}</span>
         <div className="igloo-create-review-summary">
           {deviceRows.map((row) => (
             <div className="igloo-create-review-row" key={row.label}>
@@ -1575,9 +1588,9 @@ export function OnboardCompletePanel({
       </section>
       <section className="igloo-onboard-panel">
         <label className="igloo-onboard-field">
-          <span>Device Name</span>
+          <span>{t('onboard.deviceName')}</span>
           <input
-            aria-label="Device Name"
+            aria-label={t('onboard.deviceName')}
             data-testid={CRITICAL_E2E_TEST_IDS.onboardSaveName}
             value={draft.label}
             onChange={(event) => onLabelChange(event.target.value)}
@@ -1586,14 +1599,14 @@ export function OnboardCompletePanel({
       </section>
       <section className="igloo-onboard-password-section">
         <header>
-          <h3>Profile Password <HelpCircle size={13} aria-hidden="true" /></h3>
-          <p>{t('profile.passwordDesc')}</p>
+          <h3>{t('profile.passwordTitle')} <HelpCircle size={13} aria-hidden="true" /></h3>
+          {t('profile.passwordDesc') ? <p>{t('profile.passwordDesc')}</p> : null}
         </header>
         <div className="igloo-create-profile-passwords">
           <label>
             <span>{t('profile.password')}</span>
             <input
-              aria-label="Password"
+              aria-label={t('profile.password')}
               data-testid={CRITICAL_E2E_TEST_IDS.onboardSavePassword}
               type="password"
               {...passwordManagerOptOutProps}
@@ -1604,7 +1617,7 @@ export function OnboardCompletePanel({
           <label>
             <span>{t('profile.confirm')}</span>
             <input
-              aria-label="Confirm Password"
+              aria-label={t('profile.confirm')}
               data-testid={CRITICAL_E2E_TEST_IDS.onboardSaveConfirm}
               type="password"
               {...passwordManagerOptOutProps}
@@ -1615,7 +1628,7 @@ export function OnboardCompletePanel({
         </div>
       </section>
       <Button type="button" className="igloo-create-primary-action" data-testid={CRITICAL_E2E_TEST_IDS.onboardSaveSubmit} onClick={onSave}>
-        Save & Launch Signer
+        {t('onboard.saveLaunch')}
       </Button>
     </div>
   );

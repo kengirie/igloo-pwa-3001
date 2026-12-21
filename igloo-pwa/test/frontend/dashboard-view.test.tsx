@@ -7,6 +7,18 @@ import {
   deriveMemberLabel,
   toDashboardKey,
 } from '../../src/lib/dashboard-view';
+import type { Translate } from 'igloo-ui';
+
+const t: Translate = (key, vars) => {
+  const dict: Record<string, string> = {
+    'export.summaryShare': '{idx}番のかけら',
+    'export.summaryRelays': 'リレー{count}',
+    'export.summaryPeers': '相手{count}',
+  };
+  let text = dict[key] ?? key;
+  for (const [name, value] of Object.entries(vars ?? {})) text = text.replace(`{${name}}`, String(value));
+  return text;
+};
 
 describe('toDashboardKey', () => {
   it('encodes a valid 64-hex x-only pubkey to npub + truncated display + hex', () => {
@@ -35,14 +47,14 @@ describe('toDashboardKey', () => {
 
 describe('deriveMemberLabel', () => {
   it('reads the share index from the share package json', () => {
-    expect(deriveMemberLabel(JSON.stringify({ idx: 1, seckey: 'aa' }))).toBe('Share #1');
-    expect(deriveMemberLabel(JSON.stringify({ idx: 0 }))).toBe('Share #0');
+    expect(deriveMemberLabel(t, JSON.stringify({ idx: 1, seckey: 'aa' }))).toBe('1番のかけら');
+    expect(deriveMemberLabel(t, JSON.stringify({ idx: 0 }))).toBe('0番のかけら');
   });
 
   it('returns undefined for malformed json or a missing/non-numeric idx', () => {
-    expect(deriveMemberLabel('not json')).toBeUndefined();
-    expect(deriveMemberLabel(JSON.stringify({ seckey: 'aa' }))).toBeUndefined();
-    expect(deriveMemberLabel(JSON.stringify({ idx: 'one' }))).toBeUndefined();
+    expect(deriveMemberLabel(t, 'not json')).toBeUndefined();
+    expect(deriveMemberLabel(t, JSON.stringify({ seckey: 'aa' }))).toBeUndefined();
+    expect(deriveMemberLabel(t, JSON.stringify({ idx: 'one' }))).toBeUndefined();
   });
 });
 
@@ -63,24 +75,24 @@ describe('deriveGroupSummary', () => {
 
 describe('deriveExportSummary', () => {
   it('joins member, keyset, relays, and peer count into one line', () => {
-    const summary = deriveExportSummary({
+    const summary = deriveExportSummary(t, {
       member_idx: 1,
       group_package_json: JSON.stringify({ group_name: 'Treasury', members: [{}, {}, {}] }),
       relays: ['wss://a', 'wss://b'],
     });
-    expect(summary).toBe('Share #1 · Keyset: Treasury · 2 relays · 3 peers');
+    expect(summary).toBe('1番のかけら · Treasury · リレー2 · 相手3');
   });
 
   it('singularizes a single relay and omits parts derived from malformed json', () => {
-    const summary = deriveExportSummary({
+    const summary = deriveExportSummary(t, {
       member_idx: Number.NaN,
       group_package_json: 'not json',
       relays: ['wss://only'],
     });
-    expect(summary).toBe('1 relay');
+    expect(summary).toBe('リレー1');
   });
 
   it('returns an empty string for a null profile', () => {
-    expect(deriveExportSummary(null)).toBe('');
+    expect(deriveExportSummary(t, null)).toBe('');
   });
 });

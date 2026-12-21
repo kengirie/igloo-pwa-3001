@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 
 import { cn } from '../../lib/utils';
 import { IconButton } from './icon-button';
+import { useLocale } from '../../lib/i18n';
 
 type ContentCardProps = {
   title?: string;
@@ -19,11 +20,12 @@ export function ContentCard({
   action,
   headerRight,
   onBack,
-  backButtonTooltip = 'Back',
+  backButtonTooltip,
   className,
   children,
   ...props
 }: ContentCardProps) {
+  const { t } = useLocale();
   const right = headerRight ?? action;
 
   return (
@@ -45,7 +47,7 @@ export function ContentCard({
                   variant="ghost"
                   icon={<ArrowLeft className="h-4 w-4" />}
                   onClick={onBack}
-                  tooltip={backButtonTooltip}
+                  tooltip={backButtonTooltip ?? t('common.back')}
                 />
               ) : null}
             </div>

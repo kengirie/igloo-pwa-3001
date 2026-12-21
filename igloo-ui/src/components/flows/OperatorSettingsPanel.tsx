@@ -4,6 +4,7 @@ import type { CriticalE2ETestId } from '../../lib/e2e-test-ids';
 import { Button } from '../ui/button';
 import { ContentCard } from '../ui/content-card';
 import { Input } from '../ui/input';
+import { useLocale } from '../../lib/i18n';
 
 export type OperatorPeerSelectionStrategy = 'deterministic_sorted' | 'random';
 
@@ -79,35 +80,34 @@ export function OperatorSettingsPanel({
   saving = false,
   saveDisabled = false,
   message = null,
-  maintenanceDescription = 'Profile export, share rotation, and session controls.',
+  maintenanceDescription,
   maintenanceActions = [],
   sections,
   extraSections,
 }: Props) {
+  const { t } = useLocale();
   return (
     <div className="space-y-6">
-      <ContentCard title="Device Profile" description="Signer identity, relay topology, and runtime configuration.">
+      <ContentCard title={t('settings.title')} description={t('settings.desc') || undefined}>
         {!hasProfile ? (
           <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-            No profile is configured yet.
+            {t('settings.noProfile')}
           </div>
         ) : (
           <div className="space-y-6">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
               <label className="block rounded-lg border border-blue-900/20 bg-gray-950/30 p-4">
-                <div className="text-xs uppercase tracking-wide text-gray-500">Signer Name</div>
-                <div className="mt-1 text-sm text-slate-400">The operator-facing label shown across the dashboard.</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500">{t('settings.name')}</div>
                 <Input
                   className="mt-3"
                   value={signerName}
                   onChange={(event) => onSignerNameChange(event.target.value)}
-                  placeholder="Unnamed signer"
+                  placeholder={t('settings.namePlaceholder')}
                 />
               </label>
 
               <div className="rounded-lg border border-blue-900/20 bg-gray-950/30 p-4">
-                <div className="text-xs uppercase tracking-wide text-gray-500">Relay URLs</div>
-                <div className="mt-1 text-sm text-slate-400">Endpoints used to publish events and fetch remote signer state.</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500">{t('settings.relays')}</div>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <Input
                     value={newRelayUrl}
@@ -115,7 +115,7 @@ export function OperatorSettingsPanel({
                     placeholder="wss://relay.example.com"
                   />
                   <Button variant="secondary" onClick={onAddRelay}>
-                    Add Relay
+                    {t('settings.addRelay')}
                   </Button>
                 </div>
                 <div className="mt-3 space-y-2">
@@ -126,7 +126,7 @@ export function OperatorSettingsPanel({
                     >
                       <div className="font-mono text-xs text-blue-100">{relay}</div>
                       <Button variant="ghost" size="sm" onClick={() => onRemoveRelay(relay)}>
-                        Remove
+                        {t('common.remove')}
                       </Button>
                     </div>
                   ))}
@@ -135,31 +135,30 @@ export function OperatorSettingsPanel({
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs uppercase tracking-wide text-gray-500">Advanced</div>
-              <div className="text-sm text-slate-400">Request timing, state persistence, and peer selection behavior.</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500">{t('settings.advanced')}</div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <NumberField
-                  label="Sign Timeout (secs)"
+                  label={t('settings.signTimeout')}
                   value={signerSettings.sign_timeout_secs}
                   onChange={(value) => onSignerSettingNumberChange('sign_timeout_secs', value)}
                 />
                 <NumberField
-                  label="Ping Timeout (secs)"
+                  label={t('settings.pingTimeout')}
                   value={signerSettings.ping_timeout_secs}
                   onChange={(value) => onSignerSettingNumberChange('ping_timeout_secs', value)}
                 />
                 <NumberField
-                  label="Request TTL (secs)"
+                  label={t('settings.requestTtl')}
                   value={signerSettings.request_ttl_secs}
                   onChange={(value) => onSignerSettingNumberChange('request_ttl_secs', value)}
                 />
                 <NumberField
-                  label="State Save Interval (secs)"
+                  label={t('settings.saveInterval')}
                   value={signerSettings.state_save_interval_secs}
                   onChange={(value) => onSignerSettingNumberChange('state_save_interval_secs', value)}
                 />
                 <SelectionField
-                  label="Peer Selection Strategy"
+                  label={t('settings.peerStrategy')}
                   value={signerSettings.peer_selection_strategy}
                   onChange={onPeerSelectionStrategyChange}
                 />
@@ -168,7 +167,7 @@ export function OperatorSettingsPanel({
 
             <div className="flex flex-wrap gap-2">
               <Button onClick={onSave} disabled={saving || saveDisabled}>
-                {saving ? 'Saving...' : 'Save Settings'}
+                {saving ? t('common.saving') : t('settings.save')}
               </Button>
             </div>
           </div>
@@ -194,7 +193,7 @@ export function OperatorSettingsPanel({
           </ContentCard>
         ))
       ) : (
-        <ContentCard title="Maintenance" description={maintenanceDescription}>
+        <ContentCard title={t('settings.maintenance')} description={maintenanceDescription ?? (t('settings.maintenanceDesc') || undefined)}>
           <div className="flex flex-wrap gap-2">
             {maintenanceActions.map((action) => (
               <Button
@@ -247,6 +246,7 @@ function SelectionField({
   value: OperatorPeerSelectionStrategy;
   onChange: (value: OperatorPeerSelectionStrategy) => void;
 }) {
+  const { t } = useLocale();
   return (
     <label className="rounded-lg border border-blue-900/20 bg-gray-950/30 p-4">
       <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
@@ -255,8 +255,8 @@ function SelectionField({
         value={value}
         onChange={(event) => onChange(event.target.value as OperatorPeerSelectionStrategy)}
       >
-        <option value="deterministic_sorted">Deterministic Sorted</option>
-        <option value="random">Random</option>
+        <option value="deterministic_sorted">{t('settings.strategySorted')}</option>
+        <option value="random">{t('settings.strategyRandom')}</option>
       </select>
     </label>
   );

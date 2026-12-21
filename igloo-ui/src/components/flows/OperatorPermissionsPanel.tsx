@@ -8,6 +8,7 @@ import type {
 } from '../../models/view-models';
 import { Button } from '../ui/button';
 import { ContentCard } from '../ui/content-card';
+import { useLocale } from '../../lib/i18n';
 
 type Props = {
   view: PolicyDashboardViewModel;
@@ -48,15 +49,16 @@ export function OperatorPermissionsPanel({
   // "Permissions" is the canonical user-facing term (the policies declare
   // permissions); Paper labels these sections "Signer Permissions" / "Peer
   // Permissions".
-  siteTitle = 'Signer Permissions',
-  peerTitle = 'Peer Permissions',
-  siteDescription = 'Permissions granted to websites through the signing bridge.',
-  peerDescription = 'Stored inbound and outbound peer rules for the signer runtime.',
-  siteEmptyText = 'No website permissions have been granted yet.',
-  peerEmptyText = 'No peer policy state has been saved yet.',
-  peerClearAllLabel = 'Clear All',
+  siteTitle,
+  peerTitle,
+  siteDescription,
+  peerDescription,
+  siteEmptyText,
+  peerEmptyText,
+  peerClearAllLabel,
   showPeerSummary = true,
 }: Props) {
+  const { t } = useLocale();
   const siteRows = view.siteRows ?? [];
   const siteCount = siteRows.length;
   const allowedSiteCount = siteRows.filter((permission) => permission.state === 'allow').length;
@@ -71,14 +73,14 @@ export function OperatorPermissionsPanel({
         <div className="grid gap-3 md:grid-cols-3">
           {view.siteRows ? (
             <>
-              <SummaryPill label="Site policies" value={siteCount} tone="blue" />
-              <SummaryPill label="Allowed origins" value={allowedSiteCount} tone="green" />
+              <SummaryPill label={t('perm.sitePolicies')} value={siteCount} tone="blue" />
+              <SummaryPill label={t('perm.allowedSites')} value={allowedSiteCount} tone="green" />
             </>
           ) : null}
           {showPeerSummary ? (
             <>
-              <SummaryPill label="Peers" value={view.peerRows.length} tone="blue" />
-              <SummaryPill label="Effective responders" value={effectiveResponderCount} tone="blue" />
+              <SummaryPill label={t('perm.peers')} value={view.peerRows.length} tone="blue" />
+              <SummaryPill label={t('perm.responders')} value={effectiveResponderCount} tone="blue" />
             </>
           ) : null}
         </div>
@@ -86,13 +88,13 @@ export function OperatorPermissionsPanel({
 
       {view.siteRows ? (
         <ContentCard
-          title={siteTitle}
-          description={siteDescription}
+          title={siteTitle ?? t('perm.siteTitle')}
+          description={siteDescription ?? (t('perm.siteDesc') || undefined)}
           action={
             <div className="flex gap-2">
               {onRefresh ? (
                 <Button variant="secondary" size="sm" onClick={onRefresh} disabled={loading}>
-                  Refresh
+                  {t('common.refresh')}
                 </Button>
               ) : null}
               {onClearAllSitePermissions ? (
@@ -102,7 +104,7 @@ export function OperatorPermissionsPanel({
                   onClick={onClearAllSitePermissions}
                   disabled={!siteRows.length}
                 >
-                  Clear All
+                  {t('common.clearAll')}
                 </Button>
               ) : null}
             </div>
@@ -110,7 +112,7 @@ export function OperatorPermissionsPanel({
         >
           {siteRows.length === 0 ? (
             <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-              {siteEmptyText}
+              {siteEmptyText ?? t('perm.siteEmpty')}
             </div>
           ) : (
             <div className="space-y-3">
@@ -123,10 +125,10 @@ export function OperatorPermissionsPanel({
                     <div className="space-y-1">
                       <div className="text-sm font-medium text-blue-200">{permission.host}</div>
                       <div className="text-xs text-gray-400">
-                        Method: {permission.methodLabel}
+                        {t('perm.method')}: {permission.methodLabel}
                         {permission.scopeLabel ? ` • ${permission.scopeLabel}` : ''}
                       </div>
-                      <div className="text-xs text-gray-500">Saved: {permission.createdAtLabel}</div>
+                      <div className="text-xs text-gray-500">{t('perm.saved')}: {permission.createdAtLabel}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span
@@ -136,11 +138,11 @@ export function OperatorPermissionsPanel({
                             : 'bg-red-500/20 text-red-300 ring-1 ring-red-500/30'
                         }`}
                       >
-                        {permission.state}
+                        {permission.state === 'allow' ? t('common.allow') : t('common.deny')}
                       </span>
                       {onRevokeSitePermission ? (
                         <Button variant="secondary" size="sm" onClick={() => onRevokeSitePermission(permission.id)}>
-                          Revoke
+                          {t('common.revoke')}
                         </Button>
                       ) : null}
                     </div>
@@ -153,13 +155,13 @@ export function OperatorPermissionsPanel({
       ) : null}
 
       <ContentCard
-        title={peerTitle}
-        description={peerDescription}
+        title={peerTitle ?? t('perm.peerTitle')}
+        description={peerDescription ?? (t('perm.peerDesc') || undefined)}
         action={
           <div className="flex gap-2">
             {onRefresh ? (
               <Button variant="secondary" size="sm" onClick={onRefresh} disabled={loading}>
-                Refresh
+                {t('common.refresh')}
               </Button>
             ) : null}
             {onClearAllPeerPermissions ? (
@@ -169,7 +171,7 @@ export function OperatorPermissionsPanel({
                 onClick={onClearAllPeerPermissions}
                 disabled={!view.peerRows.length}
               >
-                {peerClearAllLabel}
+                {peerClearAllLabel ?? t('common.clearAll')}
               </Button>
             ) : null}
           </div>
@@ -177,7 +179,7 @@ export function OperatorPermissionsPanel({
       >
         {view.peerRows.length === 0 ? (
           <div className="rounded border border-dashed border-blue-900/30 px-4 py-6 text-sm text-gray-400">
-            {peerEmptyText}
+            {peerEmptyText ?? t('perm.peerEmpty')}
           </div>
         ) : (
           <div className="space-y-4">
@@ -189,7 +191,7 @@ export function OperatorPermissionsPanel({
                 <div className="mb-3 font-mono text-sm text-blue-200">{policy.pubkey}</div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <PermissionSection
-                    title="Request"
+                    title={t('perm.request')}
                     direction="request"
                     policy={policy.request}
                     overrides={policy.manualOverride?.request}
@@ -200,7 +202,7 @@ export function OperatorPermissionsPanel({
                     }
                   />
                   <PermissionSection
-                    title="Respond"
+                    title={t('perm.respond')}
                     direction="respond"
                     policy={policy.respond}
                     overrides={policy.manualOverride?.respond}
@@ -229,6 +231,7 @@ type PermissionSectionProps = {
 };
 
 function PermissionSection({ title, direction, policy, overrides, onChange }: PermissionSectionProps) {
+  const { t } = useLocale();
   return (
     <div className="space-y-2">
       <div className="text-[0.68rem] uppercase tracking-[0.18em] text-slate-400">{title}</div>
@@ -237,7 +240,7 @@ function PermissionSection({ title, direction, policy, overrides, onChange }: Pe
           {(['ping', 'onboard', 'sign', 'ecdh'] as const).map((method) => {
             const effectiveValue = policy[method];
             const overrideValue = overrides?.[method] ?? 'unset';
-            const label = effectiveValue ? 'allow' : 'deny';
+            const label = effectiveValue ? t('common.allow') : t('common.deny');
             return (
               <MethodToken
                 key={method}
@@ -284,7 +287,9 @@ function MethodToken({
   const tone = value
     ? 'border-green-500/40 bg-green-500/10 text-green-300'
     : 'border-red-500/40 bg-red-500/10 text-red-300';
-  const content = `${direction} ${method}: ${label}`;
+  const { t } = useLocale();
+  const methodLabel = method === 'sign' ? t('method.sign') : method === 'ecdh' ? t('method.ecdh') : method === 'ping' ? t('method.ping') : method === 'onboard' ? t('method.onboard') : method;
+  const content = `${methodLabel}: ${label}`;
   return editable ? (
     <button
       type="button"

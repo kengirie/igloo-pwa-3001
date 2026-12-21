@@ -4,6 +4,7 @@ import { CRITICAL_E2E_TEST_IDS as TID } from '../../lib/e2e-test-ids';
 import { Button } from '../ui/button';
 import { Modal } from '../ui/modal';
 import { PasswordField } from '../ui/password-field';
+import { useLocale } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -37,6 +38,7 @@ export function ExportPackageModal({
   onCopy,
   onDownload,
 }: Props) {
+  const { t } = useLocale();
   const [password, setPassword] = React.useState('');
   const [confirm, setConfirm] = React.useState('');
 
@@ -56,20 +58,20 @@ export function ExportPackageModal({
     <Modal open={open} onClose={onClose} title={title} className="max-w-xl">
       {result ? (
         <div className="igloo-stack" data-testid={TID.exportComplete}>
-          <p className="text-sm font-medium text-emerald-300">Backup Ready</p>
+          <p className="text-sm font-medium text-emerald-300">{t('export.ready')}</p>
           <pre className="igloo-code-block" data-testid={TID.exportResult}>{result}</pre>
           <p className="igloo-message-muted">
-            Store this backup somewhere safe. Anyone with this file and the password can control your share.
+            {t('export.warning')}
           </p>
           <div className="igloo-button-row">
             <Button type="button" size="sm" data-testid={TID.exportCopy} onClick={() => onCopy(result)}>
-              Copy
+              {t('common.copy')}
             </Button>
             <Button type="button" size="sm" variant="secondary" data-testid={TID.exportDownload} onClick={() => onDownload(result)}>
-              Download
+              {t('common.download')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
-              Done
+              {t('common.done')}
             </Button>
           </div>
         </div>
@@ -84,7 +86,7 @@ export function ExportPackageModal({
           <p className="igloo-message-muted">{description}</p>
           <p className="text-xs text-slate-500">{summary}</p>
           <label className="igloo-onboard-field">
-            <span>Export Password</span>
+            <span>{t('export.password')}</span>
             <PasswordField
               data-testid={TID.exportPassword}
               value={password}
@@ -92,21 +94,21 @@ export function ExportPackageModal({
             />
           </label>
           <label className="igloo-onboard-field">
-            <span>Confirm Password</span>
+            <span>{t('export.confirm')}</span>
             <PasswordField
               data-testid={TID.exportConfirm}
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
             />
           </label>
-          {mismatch ? <span className="igloo-field-error">Passwords do not match.</span> : null}
+          {mismatch ? <span className="igloo-field-error">{t('export.mismatch')}</span> : null}
           {error ? <span className="igloo-field-error">{error}</span> : null}
           <div className="igloo-button-row">
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" size="sm" data-testid={TID.exportSubmit} disabled={!canExport}>
-              {busy ? 'Exporting…' : 'Export'}
+              {busy ? t('export.busy') : t('export.action')}
             </Button>
           </div>
         </form>
