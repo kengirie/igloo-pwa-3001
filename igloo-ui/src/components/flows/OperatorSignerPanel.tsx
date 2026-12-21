@@ -29,6 +29,8 @@ type Props = {
   onRejectSignRequest?: (requestId: string) => void;
   refreshPeersDisabled?: boolean;
   onClearLogs?: () => void;
+  passphrase?: string;
+  onPassphraseChange?: (value: string) => void;
 };
 
 export function OperatorSignerPanel({
@@ -50,6 +52,8 @@ export function OperatorSignerPanel({
   onRejectSignRequest,
   refreshPeersDisabled,
   onClearLogs,
+  passphrase,
+  onPassphraseChange,
 }: Props) {
   if (!view) {
     return (
@@ -106,6 +110,16 @@ export function OperatorSignerPanel({
           </div>
         </div>
         <div className="flex items-center gap-2 self-center">
+          {onPassphraseChange ? (
+            <Input
+              type="password"
+              value={passphrase ?? ''}
+              onChange={(event) => onPassphraseChange(event.target.value)}
+              placeholder="Device passphrase"
+              aria-label="Device passphrase"
+              autoComplete="current-password"
+            />
+          ) : null}
           {onRefreshPeers ? (
             <Button variant="secondary" size="sm" onClick={onRefreshPeers} disabled={refreshPeersDisabled}>
               Refresh Peers

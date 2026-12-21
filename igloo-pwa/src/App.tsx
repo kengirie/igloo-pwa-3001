@@ -1482,6 +1482,8 @@ function AppShell() {
                   void run(() => store.rejectSignRequest(requestId))
                 }
                 refreshPeersDisabled={!store.runtimeSnapshot?.active}
+                passphrase={store.unlockPassphrase}
+                onPassphraseChange={store.runtimeSnapshot?.active ? undefined : store.setUnlockPassphrase}
                 // Clearing the host-side log buffer requires an active session, so
                 // only expose the control while the signer is running.
                 onClearLogs={
